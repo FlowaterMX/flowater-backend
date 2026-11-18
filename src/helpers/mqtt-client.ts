@@ -1,16 +1,7 @@
 import mqtt from 'mqtt';
 import { saveReading, type Reading } from '../controllers/reading.js';
 
-const TOPIC_TO_COLUMN: Record<string, keyof Reading> = {
-  LIGHT_FLOW: 'light_flow',
-  MEDIUM_FLOW: 'medium_flow',
-  WATER_DISTANCE: 'water_distance',
-};
-
-const BUFFER_TIMEOUT_MS = 5000;
-
-let buffer: Partial<Reading> = {};
-let startedAt = 0;
+const TELEMETRY_TOPIC = 'telemetria';
 
 export const startMqtt = () => {
   const client = mqtt.connect(process.env.MQTT_URL!, {
@@ -22,38 +13,41 @@ export const startMqtt = () => {
 
   client.on('connect', () => {
     console.log('MQTT conectado');
-    client.subscribe(Object.keys(TOPIC_TO_COLUMN), { qos: 1 }, (err) => {
+    client.subscribe(TELEMETRY_TOPIC, { qos: 1 }, (err) => {
       if (err) console.error('Error al suscribirse:', err);
     });
   });
 
   client.on('message', (topic, payload) => {
-    const column = TOPIC_TO_COLUMN[topic];
-    const value = Number(payload.toString());
+    if (topic !== TELEMETRY_TOPIC) return;
 
-    if (!column || Number.isNaN(value)) {
-      console.warn(`Mensaje ignorado en ${topic}: ${payload.toString()}`);
+    let data: Record<string, unknown>;
+    try {
+      data = JSON.parse(payload.toString());
+    } catch {
+      console.warn(`JSON inválido en ${topic}: ${payload.toString()}`);
       return;
     }
 
-    const now = Date.now();
-    if (Object.keys(buffer).length > 0 && now - startedAt > BUFFER_TIMEOUT_MS) {
-      console.warn('Lectura incompleta descartada:', buffer);
-      buffer = {};
-    }
-    if (Object.keys(buffer).length === 0) startedAt = now;
-
-    buffer[column] = value;
+    const reading: Reading = {
+      light_flow: Number(data.LIGHT_FLOW),
+      medium_flow: Number(data.MEDIUM_FLOW),
+      water_distance: Number(data.WATER_DISTANCE),
+    };
 
     if (
-      buffer.light_flow !== undefined &&
-      buffer.medium_flow !== undefined &&
-      buffer.water_distance !== undefined
+      data.LIGHT_FLOW == null ||
+      data.MEDIUM_FLOW == null ||
+      data.WATER_DISTANCE == null ||
+      !Object.values(reading).every(Number.isFinite)
     ) {
-      const reading = buffer as Reading;
-      buffer = {};
-      void saveReading(reading);
+      console.warn(`Lectura inválida en ${topic}: ${payload.toString()}`);
+      return;
     }
+
+    console.log(reading);
+
+    void saveReading(reading);
   });
 
   client.on('error', (err) => console.error('MQTT error:', err));
