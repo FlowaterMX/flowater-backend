@@ -1,19 +1,15 @@
 import express from 'express';
-import pool from './helpers/mysql-config.js';
+import alertRoutes from './routes/alerts.js';
+import consumptionRoutes from './routes/consumption.js';
+import flowRoutes from './routes/flow.js';
 
 const app = express();
 
 app.use(express.json());
 
-app.get('/', async (req, res) => {
-  const sql = 'SELECT * FROM alert';
-  try {
-    const [result, rows] = await pool.query(sql);
-    res.json(result);
-  } catch (error) {
-    console.error(error);
-  }
-});
+app.use('/alerts', alertRoutes);
+app.use('/flow', flowRoutes);
+app.use('/consumption', consumptionRoutes);
 
 app.listen(3000, () => {
   console.log('Servidor iniciado en el puerto 3000');
