@@ -121,14 +121,14 @@ Convenciones:
 
 ## Risks
 
-| Risk                                                                                                         | Mitigation                                                                                                                  |
-| ------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| Lecturas con jitter mayor a 7 s se descartan y subestiman el consumo.                                        | El tope es una constante (`MAX_DELTA_S`) fácil de ajustar. Revisar con datos reales tras desplegar.                         |
-| Zona de transición entre sensores (alrededor de 16.7 ml/s) puede dar saltos si ambos difieren.              | Fuera de alcance. Si se observa, calibrar en otro spec.                                                                     |
-| Traer todas las filas de ayer y hoy a Node puede ser lento. A 5 s por lectura son unas 17 280 filas por día. | Aceptable para este volumen. Si crece, mover la agregación a SQL o añadir un índice en `reading.timestamp`.                 |
-| Falta de índice en `reading.timestamp` vuelve lentas las queries por rango.                                  | Verificar si existe el índice al implementar. Crearlo, si falta, queda fuera de este spec y se anota como follow-up.        |
-| El porcentaje es muy negativo en las primeras horas del día (comparación contra ayer completo).              | Decisión explícita. Documentada en Decisions. El cliente decide si lo muestra así.                                          |
-| Cambio de hora (DST) hace que un día tenga 23 o 25 horas.                                                    | Se calcula "ayer" con `new Date(y, m, d - 1)` y no restando 24 h, así respeta el cambio de hora del servidor.               |
+| Risk                                                                                                         | Mitigation                                                                                                           |
+| ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| Lecturas con jitter mayor a 7 s se descartan y subestiman el consumo.                                        | El tope es una constante (`MAX_DELTA_S`) fácil de ajustar. Revisar con datos reales tras desplegar.                  |
+| Zona de transición entre sensores (alrededor de 16.7 ml/s) puede dar saltos si ambos difieren.               | Fuera de alcance. Si se observa, calibrar en otro spec.                                                              |
+| Traer todas las filas de ayer y hoy a Node puede ser lento. A 5 s por lectura son unas 17 280 filas por día. | Aceptable para este volumen. Si crece, mover la agregación a SQL o añadir un índice en `reading.timestamp`.          |
+| Falta de índice en `reading.timestamp` vuelve lentas las queries por rango.                                  | Verificar si existe el índice al implementar. Crearlo, si falta, queda fuera de este spec y se anota como follow-up. |
+| El porcentaje es muy negativo en las primeras horas del día (comparación contra ayer completo).              | Decisión explícita. Documentada en Decisions. El cliente decide si lo muestra así.                                   |
+| Cambio de hora (DST) hace que un día tenga 23 o 25 horas.                                                    | Se calcula "ayer" con `new Date(y, m, d - 1)` y no restando 24 h, así respeta el cambio de hora del servidor.        |
 
 ## What is **not** in this spec
 

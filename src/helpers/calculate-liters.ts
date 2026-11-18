@@ -9,7 +9,8 @@ export const calculateLiters = (rows: Reading[], previous: Reading | null): numb
 
   for (const row of rows) {
     if (prev) {
-      const deltaS = (new Date(row.timestamp).getTime() - new Date(prev.timestamp).getTime()) / 1000;
+      const deltaS =
+        (new Date(row.timestamp).getTime() - new Date(prev.timestamp).getTime()) / 1000;
       if (deltaS <= MAX_DELTA_S) {
         const flow = row.medium_flow >= MEDIUM_FLOW_MIN_ML_S ? row.medium_flow : row.light_flow;
         liters += (flow * deltaS) / 1000;
