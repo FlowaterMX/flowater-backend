@@ -1,5 +1,6 @@
 import mqtt from 'mqtt';
-import { saveReading, type Reading } from '../controllers/reading.js';
+import { saveReading } from '../controllers/reading.js';
+import type { NewReading } from '../models/reading.js';
 
 const TELEMETRY_TOPIC = 'telemetria';
 
@@ -29,7 +30,7 @@ export const startMqtt = () => {
       return;
     }
 
-    const reading: Reading = {
+    const reading: NewReading = {
       light_flow: Number(data.LIGHT_FLOW),
       medium_flow: Number(data.MEDIUM_FLOW),
       water_distance: Number(data.WATER_DISTANCE),

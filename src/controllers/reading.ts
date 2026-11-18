@@ -1,12 +1,7 @@
 import pool from '../helpers/mysql-config.js';
+import type { NewReading } from '../models/reading.js';
 
-export interface Reading {
-  light_flow: number;
-  medium_flow: number;
-  water_distance: number;
-}
-
-export const saveReading = async ({ light_flow, medium_flow, water_distance }: Reading) => {
+export const saveReading = async ({ light_flow, medium_flow, water_distance }: NewReading) => {
   try {
     await pool.execute(
       'INSERT INTO reading (timestamp, light_flow, medium_flow, water_distance) VALUES (?, ?, ?, ?)',
