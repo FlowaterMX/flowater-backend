@@ -45,8 +45,6 @@ export const startMqtt = () => {
       return;
     }
 
-    console.log(reading);
-
     void saveReading(reading);
   });
 
