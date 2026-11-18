@@ -1,6 +1,6 @@
 # SPEC 01 — Consumo total de hoy y variación vs. ayer
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** Ninguna
 > **Date:** 2026-11-18
 > **Objective:** `GET /consumption/today` devuelve los litros consumidos hoy y el porcentaje de variación respecto a ayer completo.
@@ -73,24 +73,24 @@ Convenciones:
 
 ## Acceptance criteria
 
-- [ ] `npx tsc --noEmit` y `npm run lint` pasan sin errores ni warnings nuevos.
-- [ ] `GET /consumption/today` responde 200 con un JSON de exactamente dos claves, `liters` y `percentage`, ambas de tipo `number`.
-- [ ] `liters` y `percentage` son siempre enteros (`Number.isInteger` es true).
-- [ ] Con 12 intervalos de 5 s a `medium_flow = 50` ml/s (3 L exactos), `liters` = 3.
-- [ ] Con 12 intervalos de 5 s a `medium_flow = 55` ml/s (3.3 L), `liters` = 3.
-- [ ] Con `medium_flow = 10` y `light_flow = 20` (medium bajo el umbral 16.7), el flujo usado es 20 ml/s.
-- [ ] Con `medium_flow = 16.7`, el flujo usado es `medium_flow` (el umbral es inclusivo).
-- [ ] Un intervalo de Δt = 7 s se cuenta. Un intervalo de Δt = 8 s aporta 0 L.
-- [ ] La primera lectura de hoy usa como Δt la diferencia contra la última lectura anterior a las 00:00. Si esa diferencia es mayor a 7 s, aporta 0 L.
-- [ ] Sin ninguna lectura previa en la BD, la primera lectura aporta 0 L y no lanza error.
-- [ ] Con 120 L hoy y 100 L ayer, `percentage` = 20.
-- [ ] Con 80 L hoy y 100 L ayer, `percentage` = -20.
-- [ ] Con 0.4 L hoy y 0.2 L ayer, `liters` = 0 y `percentage` = 100 (el porcentaje usa los valores sin redondear).
-- [ ] Con 0 L ayer, `percentage` = 0 y no es `Infinity` ni `NaN`.
-- [ ] Sin lecturas hoy ni ayer, responde `{ "liters": 0, "percentage": 0 }`.
-- [ ] Una lectura a las 23:59:58 de ayer cuenta como ayer. Una a las 00:00:00 de hoy cuenta como hoy.
-- [ ] Si MySQL no responde, devuelve 500 con `{ "error": "..." }` y no cuelga el proceso.
-- [ ] `getPerHour`, `getPerWeek` y `getPerMonth` siguen sin cambios.
+- [x] `npx tsc --noEmit` y `npm run lint` pasan sin errores ni warnings nuevos.
+- [x] `GET /consumption/today` responde 200 con un JSON de exactamente dos claves, `liters` y `percentage`, ambas de tipo `number`.
+- [x] `liters` y `percentage` son siempre enteros (`Number.isInteger` es true).
+- [x] Con 12 intervalos de 5 s a `medium_flow = 50` ml/s (3 L exactos), `liters` = 3.
+- [x] Con 12 intervalos de 5 s a `medium_flow = 55` ml/s (3.3 L), `liters` = 3.
+- [x] Con `medium_flow = 10` y `light_flow = 20` (medium bajo el umbral 16.7), el flujo usado es 20 ml/s.
+- [x] Con `medium_flow = 16.7`, el flujo usado es `medium_flow` (el umbral es inclusivo).
+- [x] Un intervalo de Δt = 7 s se cuenta. Un intervalo de Δt = 8 s aporta 0 L.
+- [x] La primera lectura de hoy usa como Δt la diferencia contra la última lectura anterior a las 00:00. Si esa diferencia es mayor a 7 s, aporta 0 L.
+- [x] Sin ninguna lectura previa en la BD, la primera lectura aporta 0 L y no lanza error.
+- [x] Con 120 L hoy y 100 L ayer, `percentage` = 20.
+- [x] Con 80 L hoy y 100 L ayer, `percentage` = -20.
+- [x] Con 0.4 L hoy y 0.2 L ayer, `liters` = 0 y `percentage` = 100 (el porcentaje usa los valores sin redondear).
+- [x] Con 0 L ayer, `percentage` = 0 y no es `Infinity` ni `NaN`.
+- [x] Sin lecturas hoy ni ayer, responde `{ "liters": 0, "percentage": 0 }`.
+- [x] Una lectura a las 23:59:58 de ayer cuenta como ayer. Una a las 00:00:00 de hoy cuenta como hoy.
+- [x] Si MySQL no responde, devuelve 500 con `{ "error": "..." }` y no cuelga el proceso.
+- [x] `getPerHour`, `getPerWeek` y `getPerMonth` siguen sin cambios.
 
 ## Decisions
 
