@@ -59,5 +59,5 @@ export const getPerHour = async (
   }
 };
 
-export const getPerWeek = () => {};
+export const getPerDay = () => {};
 export const getPerMonth = () => {};
