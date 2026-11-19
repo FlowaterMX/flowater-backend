@@ -10,7 +10,7 @@
 **In:**
 
 - Reescribir `getToday` en `src/controllers/consumption.ts` para devolver `{ liters, percentage }`.
-- Calcular el flujo por lectura con `medium_flow` si es ≥ 16.7 ml/s, y con `light_flow` si no.
+- Calcular el flujo por lectura con `medium_flow` si es ≥ 1 L/min, y con `light_flow` si no.
 - Calcular litros integrando flujo × Δt real entre lecturas consecutivas.
 - Descartar un intervalo (aporta 0 L) cuando Δt > 7 s.
 - Medir el Δt de la primera lectura de la ventana contra la última lectura anterior a la ventana. Sin lectura previa, aporta 0 L.
@@ -48,13 +48,13 @@ export interface TodayConsumption {
 Constantes en `src/controllers/consumption.ts`:
 
 ```ts
-const MEDIUM_FLOW_MIN_ML_S = 16.7; // 1 L/min, mínimo fiable del YF-S201
+const MEDIUM_FLOW_MIN_L_MIN = 1; // mínimo fiable del YF-S201
 const MAX_DELTA_S = 7; // sobre este Δt el intervalo se descarta (aporta 0 L)
 ```
 
 Convenciones:
 
-- `light_flow` y `medium_flow` están en ml/s.
+- `light_flow` y `medium_flow` están en L/min.
 - Flujo efectivo de una lectura: `medium_flow >= 16.7 ? medium_flow : light_flow`.
 - Litros de una lectura: `flujoEfectivo × Δt_s / 1000`, donde Δt es el tiempo entre `timestamp` de la lectura y el de la anterior. Si Δt > 7 s, aporta 0.
 - Ventana "hoy": `[00:00 hoy, ahora]`. Ventana "ayer": `[00:00 ayer, 00:00 hoy)`. Ambas en hora local del servidor.
@@ -62,7 +62,7 @@ Convenciones:
 ## Implementation plan
 
 1. Crear `src/models/consumption.ts` con la interfaz `TodayConsumption`. Verificación: `npx tsc --noEmit` pasa.
-2. En `src/controllers/consumption.ts`, añadir las constantes `MEDIUM_FLOW_MIN_ML_S = 16.7` y `MAX_DELTA_S = 7`. Añadir la función pura `calculateLiters(rows: Reading[], previous: Reading | null): number`. Aplica el flujo efectivo, el Δt real, el descarte de Δt > 7 s y el Δt de la primera fila contra `previous`. `getToday` no cambia en este paso. Verificación: `tsc` pasa y `npm run lint` pasa.
+2. En `src/controllers/consumption.ts`, añadir las constantes `MEDIUM_FLOW_MIN_L_MIN = 1` y `MAX_DELTA_S = 7`. Añadir la función pura `calculateLiters(rows: Reading[], previous: Reading | null): number`. Aplica el flujo efectivo, el Δt real, el descarte de Δt > 7 s y el Δt de la primera fila contra `previous`. `getToday` no cambia en este paso. Verificación: `tsc` pasa y `npm run lint` pasa.
 3. Añadir `getLitersBetween(start: Date, end: Date): Promise<number>`. Hace dos queries: la última lectura con `timestamp < start` (`ORDER BY timestamp DESC LIMIT 1`) y las lecturas en `[start, end)` ordenadas ASC. Luego llama a `calculateLiters`. Todavía no se usa.
 4. Reescribir `getToday` para usar `getLitersBetween`:
    - Calcula `startOfToday`, `startOfYesterday` y `now`.
@@ -76,9 +76,9 @@ Convenciones:
 - [x] `npx tsc --noEmit` y `npm run lint` pasan sin errores ni warnings nuevos.
 - [x] `GET /consumption/today` responde 200 con un JSON de exactamente dos claves, `liters` y `percentage`, ambas de tipo `number`.
 - [x] `liters` y `percentage` son siempre enteros (`Number.isInteger` es true).
-- [x] Con 12 intervalos de 5 s a `medium_flow = 50` ml/s (3 L exactos), `liters` = 3.
-- [x] Con 12 intervalos de 5 s a `medium_flow = 55` ml/s (3.3 L), `liters` = 3.
-- [x] Con `medium_flow = 10` y `light_flow = 20` (medium bajo el umbral 16.7), el flujo usado es 20 ml/s.
+- [x] Con 12 intervalos de 5 s a `medium_flow = 3` L/min (3 L exactos), `liters` = 3.
+- [x] Con 12 intervalos de 5 s a `medium_flow = 3.3` L/min (3.3 L), `liters` = 3.
+- [x] Con `medium_flow = 0.5` y `light_flow = 20` (medium bajo el umbral 16.7), el flujo usado es 20 L/min.
 - [x] Con `medium_flow = 16.7`, el flujo usado es `medium_flow` (el umbral es inclusivo).
 - [x] Un intervalo de Δt = 7 s se cuenta. Un intervalo de Δt = 8 s aporta 0 L.
 - [x] La primera lectura de hoy usa como Δt la diferencia contra la última lectura anterior a las 00:00. Si esa diferencia es mayor a 7 s, aporta 0 L.
@@ -94,10 +94,10 @@ Convenciones:
 
 ## Decisions
 
-- **Sí:** flujo efectivo = `medium_flow` si es ≥ 16.7 ml/s, y `light_flow` si no. Los sensores están en serie y miden el mismo flujo, así que no se suman. El YF-S201 es fiable desde 1 L/min y el YF-S401 cubre el rango bajo.
+- **Sí:** flujo efectivo = `medium_flow` si es ≥ 1 L/min, y `light_flow` si no. Los sensores están en serie y miden el mismo flujo, así que no se suman. El YF-S201 es fiable desde 1 L/min y el YF-S401 cubre el rango bajo.
 - **No:** sumar `light_flow + medium_flow`. Los sensores están conectados en serie, así que el mismo caudal de agua pasa por ambos y los dos miden el mismo flujo en rangos distintos. Sumarlos contaría el mismo agua dos veces.
 - **No:** umbral en 100 ml/s (máximo del YF-S401). El sensor sensible se acerca a la saturación y pierde precisión cerca de su límite.
-- **Sí:** umbral constante `16.7`, no `1000 / 60`. Es la decisión tomada y la diferencia (0.033 ml/s) es despreciable.
+- **Sí:** umbral constante `16.7`, no `1000 / 60`. Es la decisión tomada y la diferencia (0.033 ml/s, ya no aplica: umbral = 1 L/min) es despreciable.
 - **Sí:** litros = flujo × Δt real entre lecturas consecutivas. Tolera lecturas que llegan tarde. Un Δt fijo de 5 s subestimaría el consumo si faltan lecturas.
 - **No:** Δt fijo de 5 s. Se descartó porque las lecturas pueden faltar.
 - **Sí:** Δt > 7 s descarta el intervalo (aporta 0 L). Las lecturas deben llegar cada 5 s, y 7 s da margen de jitter. Un hueco mayor indica que el equipo estuvo apagado o sin red, y no sabemos si hubo flujo.
@@ -124,7 +124,7 @@ Convenciones:
 | Risk                                                                                                         | Mitigation                                                                                                           |
 | ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
 | Lecturas con jitter mayor a 7 s se descartan y subestiman el consumo.                                        | El tope es una constante (`MAX_DELTA_S`) fácil de ajustar. Revisar con datos reales tras desplegar.                  |
-| Zona de transición entre sensores (alrededor de 16.7 ml/s) puede dar saltos si ambos difieren.               | Fuera de alcance. Si se observa, calibrar en otro spec.                                                              |
+| Zona de transición entre sensores (alrededor de 1 L/min) puede dar saltos si ambos difieren.               | Fuera de alcance. Si se observa, calibrar en otro spec.                                                              |
 | Traer todas las filas de ayer y hoy a Node puede ser lento. A 5 s por lectura son unas 17 280 filas por día. | Aceptable para este volumen. Si crece, mover la agregación a SQL o añadir un índice en `reading.timestamp`.          |
 | Falta de índice en `reading.timestamp` vuelve lentas las queries por rango.                                  | Verificar si existe el índice al implementar. Crearlo, si falta, queda fuera de este spec y se anota como follow-up. |
 | El porcentaje es muy negativo en las primeras horas del día (comparación contra ayer completo).              | Decisión explícita. Documentada en Decisions. El cliente decide si lo muestra así.                                   |

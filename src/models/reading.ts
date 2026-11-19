@@ -3,8 +3,8 @@ import type { RowDataPacket } from 'mysql2';
 export interface Reading {
   id: number;
   timestamp: Date;
-  light_flow: number;
-  medium_flow: number;
+  light_flow: number; // L/min
+  medium_flow: number; // L/min
   water_distance: number;
 }
 

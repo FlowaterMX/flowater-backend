@@ -80,7 +80,7 @@ Convenciones:
 - [x] Cada elemento tiene exactamente dos claves: `hour` (string ISO UTC) y `liters` (number entero, `Number.isInteger` es true).
 - [x] El array viene ordenado por `hour` ascendente, y las horas son consecutivas (cada una 1 h después de la anterior).
 - [x] Una hora sin lecturas aparece con `liters: 0`.
-- [x] Con 12 intervalos de 5 s a `medium_flow = 50` ml/s (3 L) dentro de una misma hora, esa hora tiene `liters` = 3.
+- [x] Con 12 intervalos de 5 s a `medium_flow = 3` L/min (3 L) dentro de una misma hora, esa hora tiene `liters` = 3.
 - [x] Con `from` a las 13:30 y `to` a las 15:15, el array tiene 3 elementos (13:00, 14:00, 15:00). El de las 13:00 solo cuenta lecturas desde las 13:30 y el de las 15:00 solo hasta las 15:15.
 - [x] Una lectura a las 13:59:58 cuenta en el bucket de las 13:00. Una a las 14:00:00 cuenta en el de las 14:00.
 - [x] Un intervalo que cruza la hora (lectura a 13:59:58 y siguiente a 14:00:03) se atribuye al bucket de las 14:00.
