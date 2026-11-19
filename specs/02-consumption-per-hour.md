@@ -1,6 +1,6 @@
 # SPEC 02 — Consumo por hora en un intervalo
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** Spec 01 (`calculateLiters`, `getLitersBetween`, tabla `reading`)
 > **Date:** 2026-11-18
 > **Objective:** `GET /consumption/per/hour?from=<ISO>&to=<ISO>` devuelve un array con los litros consumidos en cada hora de reloj dentro del intervalo `[from, to)`.
@@ -75,23 +75,23 @@ Convenciones:
 
 ## Acceptance criteria
 
-- [ ] `npm run type-check` y `npm run lint` pasan sin errores ni warnings nuevos.
-- [ ] `GET /consumption/per/hour?from=2026-11-18T00:00:00-06:00&to=2026-11-18T03:00:00-06:00` (servidor en esa zona) responde 200 con un array de exactamente 3 elementos.
-- [ ] Cada elemento tiene exactamente dos claves: `hour` (string ISO UTC) y `liters` (number entero, `Number.isInteger` es true).
-- [ ] El array viene ordenado por `hour` ascendente, y las horas son consecutivas (cada una 1 h después de la anterior).
-- [ ] Una hora sin lecturas aparece con `liters: 0`.
-- [ ] Con 12 intervalos de 5 s a `medium_flow = 50` ml/s (3 L) dentro de una misma hora, esa hora tiene `liters` = 3.
-- [ ] Con `from` a las 13:30 y `to` a las 15:15, el array tiene 3 elementos (13:00, 14:00, 15:00). El de las 13:00 solo cuenta lecturas desde las 13:30 y el de las 15:00 solo hasta las 15:15.
-- [ ] Una lectura a las 13:59:58 cuenta en el bucket de las 13:00. Una a las 14:00:00 cuenta en el de las 14:00.
-- [ ] Un intervalo que cruza la hora (lectura a 13:59:58 y siguiente a 14:00:03) se atribuye al bucket de las 14:00.
-- [ ] La primera lectura del rango usa como Δt la diferencia contra la última lectura anterior a `from`. Si es mayor a 7 s, aporta 0 L. Sin lectura previa, aporta 0 L y no lanza error.
-- [ ] Una hora vacía en medio del rango no rompe el Δt del bucket siguiente: la `previous` es la última lectura real vista.
-- [ ] La suma de `liters` sin redondear de todos los buckets coincide con `getLitersBetween(from, to)` (la suma de los enteros puede diferir por redondeo).
-- [ ] Falta `from` o `to`: 400 con `{ "error": "..." }`.
-- [ ] `from` o `to` no son fechas ISO válidas (p. ej. `from=hola`): 400 con `{ "error": "..." }`.
-- [ ] `from >= to`: 400 con `{ "error": "..." }`.
-- [ ] Si MySQL no responde, devuelve 500 con `{ "error": "..." }` y no cuelga el proceso.
-- [ ] `GET /consumption/today` produce la misma salida que antes. `getPerWeek` y `getPerMonth` siguen sin cambios.
+- [x] `npm run type-check` y `npm run lint` pasan sin errores ni warnings nuevos.
+- [x] `GET /consumption/per/hour?from=2026-11-18T00:00:00-06:00&to=2026-11-18T03:00:00-06:00` (servidor en esa zona) responde 200 con un array de exactamente 3 elementos.
+- [x] Cada elemento tiene exactamente dos claves: `hour` (string ISO UTC) y `liters` (number entero, `Number.isInteger` es true).
+- [x] El array viene ordenado por `hour` ascendente, y las horas son consecutivas (cada una 1 h después de la anterior).
+- [x] Una hora sin lecturas aparece con `liters: 0`.
+- [x] Con 12 intervalos de 5 s a `medium_flow = 50` ml/s (3 L) dentro de una misma hora, esa hora tiene `liters` = 3.
+- [x] Con `from` a las 13:30 y `to` a las 15:15, el array tiene 3 elementos (13:00, 14:00, 15:00). El de las 13:00 solo cuenta lecturas desde las 13:30 y el de las 15:00 solo hasta las 15:15.
+- [x] Una lectura a las 13:59:58 cuenta en el bucket de las 13:00. Una a las 14:00:00 cuenta en el de las 14:00.
+- [x] Un intervalo que cruza la hora (lectura a 13:59:58 y siguiente a 14:00:03) se atribuye al bucket de las 14:00.
+- [x] La primera lectura del rango usa como Δt la diferencia contra la última lectura anterior a `from`. Si es mayor a 7 s, aporta 0 L. Sin lectura previa, aporta 0 L y no lanza error.
+- [x] Una hora vacía en medio del rango no rompe el Δt del bucket siguiente: la `previous` es la última lectura real vista.
+- [x] La suma de `liters` sin redondear de todos los buckets coincide con `getLitersBetween(from, to)` (la suma de los enteros puede diferir por redondeo).
+- [x] Falta `from` o `to`: 400 con `{ "error": "..." }`.
+- [x] `from` o `to` no son fechas ISO válidas (p. ej. `from=hola`): 400 con `{ "error": "..." }`.
+- [x] `from >= to`: 400 con `{ "error": "..." }`.
+- [x] Si MySQL no responde, devuelve 500 con `{ "error": "..." }` y no cuelga el proceso.
+- [x] `GET /consumption/today` produce la misma salida que antes. `getPerWeek` y `getPerMonth` siguen sin cambios.
 
 ## Decisions
 
