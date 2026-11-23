@@ -1,8 +1,9 @@
 import type { Request, Response } from 'express';
 
 import { getLitersBetween } from '../helpers/get-liters-between.js';
-import { hourBucketStart } from '../helpers/bucket-starts.js';
+import { dayBucketStart, hourBucketStart } from '../helpers/bucket-starts.js';
 import { getLitersPerBucketBetween } from '../helpers/get-liters-per-bucket-between.js';
+import { parseLocalDate } from '../helpers/parse-local-date.js';
 import type { Consumption, TodayConsumption } from '../models/consumption.js';
 
 export const getToday = async (
@@ -64,5 +65,38 @@ export const getPerHour = async (
   }
 };
 
-export const getPerDay = () => {};
+export const getPerDay = async (
+  req: Request,
+  res: Response<Consumption[] | { error: string }>,
+) => {
+  const { from, to } = req.query;
+
+  if (typeof from !== 'string' || typeof to !== 'string') {
+    res.status(400).json({ error: 'Los parámetros from y to son obligatorios' });
+    return;
+  }
+
+  const fromDate = parseLocalDate(from);
+  const toDate = parseLocalDate(to);
+
+  if (fromDate === null || toDate === null) {
+    res.status(400).json({ error: 'from y to deben tener formato YYYY-MM-DD y ser fechas válidas' });
+    return;
+  }
+
+  if (fromDate.getTime() > toDate.getTime()) {
+    res.status(400).json({ error: 'from debe ser anterior o igual a to' });
+    return;
+  }
+
+  const end = new Date(toDate.getFullYear(), toDate.getMonth(), toDate.getDate() + 1);
+
+  try {
+    const daily = await getLitersPerBucketBetween(fromDate, end, dayBucketStart(fromDate));
+    res.json(daily);
+  } catch (error) {
+    console.error('Error al obtener el consumo por día:', error);
+    res.status(500).json({ error: 'Error al obtener el consumo por día' });
+  }
+};
 export const getPerMonth = () => {};
