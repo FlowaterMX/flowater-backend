@@ -53,11 +53,7 @@ export const getPerHour = async (
   }
 
   try {
-    const hourly = await getLitersPerBucketBetween(
-      fromDate,
-      toDate,
-      hourBucketStart(fromDate),
-    );
+    const hourly = await getLitersPerBucketBetween(fromDate, toDate, hourBucketStart(fromDate));
     res.json(hourly);
   } catch (error) {
     console.error('Error al obtener el consumo por hora:', error);
@@ -65,10 +61,7 @@ export const getPerHour = async (
   }
 };
 
-export const getPerDay = async (
-  req: Request,
-  res: Response<Consumption[] | { error: string }>,
-) => {
+export const getPerDay = async (req: Request, res: Response<Consumption[] | { error: string }>) => {
   const { from, to } = req.query;
 
   if (typeof from !== 'string' || typeof to !== 'string') {
@@ -80,7 +73,9 @@ export const getPerDay = async (
   const toDate = parseLocalDate(to);
 
   if (fromDate === null || toDate === null) {
-    res.status(400).json({ error: 'from y to deben tener formato YYYY-MM-DD y ser fechas válidas' });
+    res
+      .status(400)
+      .json({ error: 'from y to deben tener formato YYYY-MM-DD y ser fechas válidas' });
     return;
   }
 

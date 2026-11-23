@@ -17,10 +17,5 @@ export const getLitersPerBucketBetween = async (
     [from, to],
   );
 
-  return calculateLitersPerBucket(
-    rows,
-    previousRows[0] ?? null,
-    to,
-    bucketStart,
-  );
+  return calculateLitersPerBucket(rows, previousRows[0] ?? null, to, bucketStart);
 };

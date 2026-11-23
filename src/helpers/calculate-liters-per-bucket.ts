@@ -18,10 +18,7 @@ export const calculateLitersPerBucket = (
     const end = bucketStart(i + 1);
 
     const bucketRows: Reading[] = [];
-    while (
-      cursor < rows.length &&
-      new Date(rows[cursor].timestamp).getTime() < end.getTime()
-    ) {
+    while (cursor < rows.length && new Date(rows[cursor].timestamp).getTime() < end.getTime()) {
       bucketRows.push(rows[cursor]);
       cursor++;
     }
