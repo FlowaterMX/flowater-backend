@@ -1,8 +1,9 @@
 import type { Request, Response } from 'express';
 
 import { getLitersBetween } from '../helpers/get-liters-between.js';
-import { getLitersPerHourBetween } from '../helpers/get-liters-per-hour-between.js';
-import type { HourlyConsumption, TodayConsumption } from '../models/consumption.js';
+import { hourBucketStart } from '../helpers/bucket-starts.js';
+import { getLitersPerBucketBetween } from '../helpers/get-liters-per-bucket-between.js';
+import type { Consumption, TodayConsumption } from '../models/consumption.js';
 
 export const getToday = async (
   _req: Request,
@@ -28,7 +29,7 @@ export const getToday = async (
 
 export const getPerHour = async (
   req: Request,
-  res: Response<HourlyConsumption[] | { error: string }>,
+  res: Response<Consumption[] | { error: string }>,
 ) => {
   const { from, to } = req.query;
 
@@ -51,7 +52,11 @@ export const getPerHour = async (
   }
 
   try {
-    const hourly = await getLitersPerHourBetween(fromDate, toDate);
+    const hourly = await getLitersPerBucketBetween(
+      fromDate,
+      toDate,
+      hourBucketStart(fromDate),
+    );
     res.json(hourly);
   } catch (error) {
     console.error('Error al obtener el consumo por hora:', error);
