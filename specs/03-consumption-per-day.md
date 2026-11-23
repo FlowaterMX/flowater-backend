@@ -1,6 +1,6 @@
 # SPEC 03 — Consumo por día en un intervalo
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** Spec 01 (`calculateLiters`, `getLitersBetween`, tabla `reading`), Spec 02 (`calculateLitersPerHour`, `getLitersPerHourBetween`, `HourlyConsumption`)
 > **Date:** 2026-11-19
 > **Objective:** `GET /consumption/per/day?from=<YYYY-MM-DD>&to=<YYYY-MM-DD>` devuelve un array con los litros consumidos en cada día calendario dentro del intervalo `[from, to]` (ambos inclusivos).
@@ -92,27 +92,27 @@ Convenciones:
 
 ## Acceptance criteria
 
-- [ ] `npm run type-check` y `npm run lint` pasan sin errores ni warnings nuevos.
-- [ ] `GET /consumption/per/day?from=2026-11-10&to=2026-11-12` responde 200 con un array de exactamente 3 elementos.
-- [ ] `from == to` (p. ej. `from=2026-11-10&to=2026-11-10`) responde un array de exactamente 1 elemento.
-- [ ] Cada elemento tiene exactamente dos claves: `timestamp` (string ISO UTC en el JSON) y `liters` (number entero, `Number.isInteger` es true).
-- [ ] El `timestamp` de cada elemento es la medianoche local del día correspondiente (con el servidor en UTC-6, `2026-11-10` → `2026-11-10T06:00:00.000Z`).
-- [ ] El array viene ordenado por `timestamp` ascendente, y los días son consecutivos (con DST, un día puede durar 23 o 25 h).
-- [ ] Un día sin lecturas aparece con `liters: 0`.
-- [ ] Con 12 intervalos de 5 s a `medium_flow = 50` ml/s (3 L) dentro de un mismo día, ese día tiene `liters` = 3.
-- [ ] Una lectura a las 23:59:58 cuenta en el bucket de ese día. Una a las 00:00:00 del siguiente cuenta en el bucket del siguiente.
-- [ ] Un intervalo que cruza la medianoche (lectura a 23:59:58 y siguiente a 00:00:03) se atribuye al bucket del día siguiente.
-- [ ] La primera lectura del rango usa como Δt la diferencia contra la última lectura anterior a `from 00:00`. Si es mayor a 7 s, aporta 0 L. Sin lectura previa, aporta 0 L y no lanza error.
+- [x] `npm run type-check` y `npm run lint` pasan sin errores ni warnings nuevos.
+- [x] `GET /consumption/per/day?from=2026-11-10&to=2026-11-12` responde 200 con un array de exactamente 3 elementos.
+- [x] `from == to` (p. ej. `from=2026-11-10&to=2026-11-10`) responde un array de exactamente 1 elemento.
+- [x] Cada elemento tiene exactamente dos claves: `timestamp` (string ISO UTC en el JSON) y `liters` (number entero, `Number.isInteger` es true).
+- [x] El `timestamp` de cada elemento es la medianoche local del día correspondiente (con el servidor en UTC-6, `2026-11-10` → `2026-11-10T06:00:00.000Z`).
+- [x] El array viene ordenado por `timestamp` ascendente, y los días son consecutivos (con DST, un día puede durar 23 o 25 h).
+- [x] Un día sin lecturas aparece con `liters: 0`.
+- [x] Con 12 intervalos de 5 s a `medium_flow = 50` ml/s (3 L) dentro de un mismo día, ese día tiene `liters` = 3.
+- [x] Una lectura a las 23:59:58 cuenta en el bucket de ese día. Una a las 00:00:00 del siguiente cuenta en el bucket del siguiente.
+- [x] Un intervalo que cruza la medianoche (lectura a 23:59:58 y siguiente a 00:00:03) se atribuye al bucket del día siguiente.
+- [x] La primera lectura del rango usa como Δt la diferencia contra la última lectura anterior a `from 00:00`. Si es mayor a 7 s, aporta 0 L. Sin lectura previa, aporta 0 L y no lanza error.
 - [ ] Un día vacío en medio del rango no rompe el Δt del bucket siguiente: la `previous` es la última lectura real vista.
-- [ ] La suma de `liters` sin redondear de todos los buckets coincide con `getLitersBetween(from 00:00, (to + 1 día) 00:00)` (la suma de los enteros puede diferir por redondeo).
-- [ ] Falta `from` o `to`: 400 con `{ "error": "..." }`.
-- [ ] `from` o `to` con formato inválido (`hola`, `2026-11-10T00:00:00`, `2026-11-10T00:00:00Z`, `10-11-2026`): 400 con `{ "error": "..." }`.
-- [ ] `from` o `to` con fecha inexistente (`2026-02-30`): 400 con `{ "error": "..." }`.
-- [ ] `from > to`: 400 con `{ "error": "..." }`.
-- [ ] Si MySQL no responde, devuelve 500 con `{ "error": "..." }` y no cuelga el proceso.
-- [ ] `GET /consumption/per/hour?from=...&to=...` devuelve los mismos valores de `liters` que antes del cambio, con la clave `timestamp` en lugar de `hour`.
-- [ ] `GET /consumption/today` produce la misma salida que antes. `getPerMonth` sigue sin cambios.
-- [ ] No quedan referencias a `HourlyConsumption`, `calculateLitersPerHour` ni `getLitersPerHourBetween` en `src/`.
+- [x] La suma de `liters` sin redondear de todos los buckets coincide con `getLitersBetween(from 00:00, (to + 1 día) 00:00)` (la suma de los enteros puede diferir por redondeo).
+- [x] Falta `from` o `to`: 400 con `{ "error": "..." }`.
+- [x] `from` o `to` con formato inválido (`hola`, `2026-11-10T00:00:00`, `2026-11-10T00:00:00Z`, `10-11-2026`): 400 con `{ "error": "..." }`.
+- [x] `from` o `to` con fecha inexistente (`2026-02-30`): 400 con `{ "error": "..." }`.
+- [x] `from > to`: 400 con `{ "error": "..." }`.
+- [x] Si MySQL no responde, devuelve 500 con `{ "error": "..." }` y no cuelga el proceso.
+- [x] `GET /consumption/per/hour?from=...&to=...` devuelve los mismos valores de `liters` que antes del cambio, con la clave `timestamp` en lugar de `hour`.
+- [x] `GET /consumption/today` produce la misma salida que antes. `getPerMonth` sigue sin cambios.
+- [x] No quedan referencias a `HourlyConsumption`, `calculateLitersPerHour` ni `getLitersPerHourBetween` en `src/`.
 
 ## Decisions
 
@@ -151,17 +151,17 @@ Convenciones:
 
 ## Risks
 
-| Risk | Mitigation |
-| ---- | ---------- |
-| Sin tope de rango, un `from`/`to` muy amplio trae muchísimas filas a Node (~17 280 por día) y puede ser lento o agotar memoria. | Decisión explícita. Si pasa, añadir tope o mover la agregación a SQL en otro spec. |
-| Rango enorme genera un array de buckets igual de enorme (p. ej. 10 años = ~3 650 elementos, pero sobre millones de filas). | Mismo follow-up: tope de rango en otro spec. |
-| Cambio breaking en `/per/hour` (`hour` pasa a `timestamp`): un cliente no conocido que ya lo consuma dejaría de funcionar. | Se confirmó que nadie lo consume todavía. Avisar si aparece un consumidor antes del despliegue. |
-| Refactor de `/per/hour` al helper genérico puede alterar sus valores por error. | El plan migra `/per/hour` en un paso aparte (5) y los criterios verifican que los `liters` no cambian respecto a antes. |
-| El día de DST dura 23 o 25 h. Sumar 86 400 000 ms desalinea los buckets. | `bucketStart` usa `new Date(y, m, d + i)` en hora local, no suma milisegundos. |
-| Falta de índice en `reading.timestamp` vuelve lentas las queries por rango. | Verificar si existe al implementar. Crearlo queda fuera de este spec y se anota como follow-up. |
-| Intervalos con jitter > 7 s se descartan y subestiman el consumo (heredado de spec 01). | `MAX_DELTA_S` es constante y está en `calculate-liters.ts`. Revisar con datos reales. |
-| El servidor corre en una zona distinta a la del usuario: "día" se calcula en hora local del servidor, no del cliente. | Decisión heredada de spec 01 y 02. Zona configurable va en otro spec. |
-| La suma de los `liters` enteros por día puede diferir del total real por redondeo. | Decisión explícita. Documentada en Decisions. |
+| Risk                                                                                                                            | Mitigation                                                                                                              |
+| ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Sin tope de rango, un `from`/`to` muy amplio trae muchísimas filas a Node (~17 280 por día) y puede ser lento o agotar memoria. | Decisión explícita. Si pasa, añadir tope o mover la agregación a SQL en otro spec.                                      |
+| Rango enorme genera un array de buckets igual de enorme (p. ej. 10 años = ~3 650 elementos, pero sobre millones de filas).      | Mismo follow-up: tope de rango en otro spec.                                                                            |
+| Cambio breaking en `/per/hour` (`hour` pasa a `timestamp`): un cliente no conocido que ya lo consuma dejaría de funcionar.      | Se confirmó que nadie lo consume todavía. Avisar si aparece un consumidor antes del despliegue.                         |
+| Refactor de `/per/hour` al helper genérico puede alterar sus valores por error.                                                 | El plan migra `/per/hour` en un paso aparte (5) y los criterios verifican que los `liters` no cambian respecto a antes. |
+| El día de DST dura 23 o 25 h. Sumar 86 400 000 ms desalinea los buckets.                                                        | `bucketStart` usa `new Date(y, m, d + i)` en hora local, no suma milisegundos.                                          |
+| Falta de índice en `reading.timestamp` vuelve lentas las queries por rango.                                                     | Verificar si existe al implementar. Crearlo queda fuera de este spec y se anota como follow-up.                         |
+| Intervalos con jitter > 7 s se descartan y subestiman el consumo (heredado de spec 01).                                         | `MAX_DELTA_S` es constante y está en `calculate-liters.ts`. Revisar con datos reales.                                   |
+| El servidor corre en una zona distinta a la del usuario: "día" se calcula en hora local del servidor, no del cliente.           | Decisión heredada de spec 01 y 02. Zona configurable va en otro spec.                                                   |
+| La suma de los `liters` enteros por día puede diferir del total real por redondeo.                                              | Decisión explícita. Documentada en Decisions.                                                                           |
 
 ## What is **not** in this spec
 
