@@ -99,7 +99,7 @@ Convenciones:
 - [x] El `timestamp` de cada elemento es la medianoche local del día correspondiente (con el servidor en UTC-6, `2026-11-10` → `2026-11-10T06:00:00.000Z`).
 - [x] El array viene ordenado por `timestamp` ascendente, y los días son consecutivos (con DST, un día puede durar 23 o 25 h).
 - [x] Un día sin lecturas aparece con `liters: 0`.
-- [x] Con 12 intervalos de 5 s a `medium_flow = 50` ml/s (3 L) dentro de un mismo día, ese día tiene `liters` = 3.
+- [x] Con 12 intervalos de 5 s a `medium_flow = 3` L/min (3 L) dentro de un mismo día, ese día tiene `liters` = 3.
 - [x] Una lectura a las 23:59:58 cuenta en el bucket de ese día. Una a las 00:00:00 del siguiente cuenta en el bucket del siguiente.
 - [x] Un intervalo que cruza la medianoche (lectura a 23:59:58 y siguiente a 00:00:03) se atribuye al bucket del día siguiente.
 - [x] La primera lectura del rango usa como Δt la diferencia contra la última lectura anterior a `from 00:00`. Si es mayor a 7 s, aporta 0 L. Sin lectura previa, aporta 0 L y no lanza error.
