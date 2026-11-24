@@ -71,26 +71,26 @@ Convenciones:
 
 ## Acceptance criteria
 
-- [ ] `npm run type-check` y `npm run lint` pasan sin errores ni warnings nuevos.
-- [ ] `GET /consumption/per/month?from=2026-09&to=2026-11` responde 200 con un array de exactamente 3 elementos.
-- [ ] `from == to` (p. ej. `from=2026-11&to=2026-11`) responde un array de exactamente 1 elemento.
-- [ ] Un rango que cruza de año (`from=2026-11&to=2027-02`) responde 4 elementos consecutivos: nov, dic, ene, feb.
-- [ ] Cada elemento tiene exactamente dos claves: `timestamp` (string ISO UTC en el JSON) y `liters` (number entero, `Number.isInteger` es true).
-- [ ] El `timestamp` de cada elemento es la medianoche local del día 1 del mes (con el servidor en UTC-6, `2026-11` → `2026-11-01T06:00:00.000Z`).
-- [ ] El array viene ordenado por `timestamp` ascendente y los meses son consecutivos, sin huecos ni repetidos.
-- [ ] Un mes sin lecturas aparece con `liters: 0`.
-- [ ] Con 12 intervalos de 5 s a `medium_flow = 3` L/min (3 L) dentro de un mismo mes, ese mes tiene `liters` = 3.
-- [ ] Una lectura a las 23:59:58 del último día del mes cuenta en el bucket de ese mes. Una a las 00:00:00 del día 1 siguiente cuenta en el bucket del siguiente.
-- [ ] Un intervalo que cruza el límite del mes (lectura a 23:59:58 y siguiente a 00:00:03) se atribuye al bucket del mes siguiente.
-- [ ] Un mes vacío en medio del rango no rompe el Δt del bucket siguiente: la `previous` es la última lectura real vista.
-- [ ] La suma de `liters` sin redondear de todos los buckets coincide con `getLitersBetween(from día 1 00:00, (to + 1 mes) día 1 00:00)` (la suma de los enteros puede diferir por redondeo).
-- [ ] Falta `from` o `to`: 400 con `{ "error": "..." }`.
-- [ ] `from` o `to` con formato inválido (`hola`, `2026-11-10`, `2026-11-10T00:00:00Z`, `11-2026`, `2026-1`): 400 con `{ "error": "..." }`.
-- [ ] `from` o `to` con mes inexistente (`2026-13`, `2026-00`): 400 con `{ "error": "..." }`.
-- [ ] `from > to` (p. ej. `from=2026-11&to=2026-10`): 400 con `{ "error": "..." }`.
-- [ ] Si MySQL no responde, devuelve 500 con `{ "error": "..." }` y no cuelga el proceso.
-- [ ] `GET /consumption/per/day`, `/per/hour` y `/today` producen la misma salida que antes.
-- [ ] No quedan referencias a `parse-local-date` en `src/`, y `parseLocalDate` y `parseLocalMonth` se exportan desde `parse-local-period.ts`.
+- [x] `npm run type-check` y `npm run lint` pasan sin errores ni warnings nuevos.
+- [x] `GET /consumption/per/month?from=2026-09&to=2026-11` responde 200 con un array de exactamente 3 elementos.
+- [x] `from == to` (p. ej. `from=2026-11&to=2026-11`) responde un array de exactamente 1 elemento.
+- [x] Un rango que cruza de año (`from=2026-11&to=2027-02`) responde 4 elementos consecutivos: nov, dic, ene, feb.
+- [x] Cada elemento tiene exactamente dos claves: `timestamp` (string ISO UTC en el JSON) y `liters` (number entero, `Number.isInteger` es true).
+- [x] El `timestamp` de cada elemento es la medianoche local del día 1 del mes (con el servidor en UTC-6, `2026-11` → `2026-11-01T06:00:00.000Z`).
+- [x] El array viene ordenado por `timestamp` ascendente y los meses son consecutivos, sin huecos ni repetidos.
+- [x] Un mes sin lecturas aparece con `liters: 0`.
+- [x] Con 12 intervalos de 5 s a `medium_flow = 3` L/min (3 L) dentro de un mismo mes, ese mes tiene `liters` = 3.
+- [x] Una lectura a las 23:59:58 del último día del mes cuenta en el bucket de ese mes. Una a las 00:00:00 del día 1 siguiente cuenta en el bucket del siguiente.
+- [x] Un intervalo que cruza el límite del mes (lectura a 23:59:58 y siguiente a 00:00:03) se atribuye al bucket del mes siguiente.
+- [x] Un mes vacío en medio del rango no rompe el Δt del bucket siguiente: la `previous` es la última lectura real vista.
+- [x] La suma de `liters` sin redondear de todos los buckets coincide con `getLitersBetween(from día 1 00:00, (to + 1 mes) día 1 00:00)` (la suma de los enteros puede diferir por redondeo).
+- [x] Falta `from` o `to`: 400 con `{ "error": "..." }`.
+- [x] `from` o `to` con formato inválido (`hola`, `2026-11-10`, `2026-11-10T00:00:00Z`, `11-2026`, `2026-1`): 400 con `{ "error": "..." }`.
+- [x] `from` o `to` con mes inexistente (`2026-13`, `2026-00`): 400 con `{ "error": "..." }`.
+- [x] `from > to` (p. ej. `from=2026-11&to=2026-10`): 400 con `{ "error": "..." }`.
+- [x] Si MySQL no responde, devuelve 500 con `{ "error": "..." }` y no cuelga el proceso.
+- [x] `GET /consumption/per/day`, `/per/hour` y `/today` producen la misma salida que antes.
+- [x] No quedan referencias a `parse-local-date` en `src/`, y `parseLocalDate` y `parseLocalMonth` se exportan desde `parse-local-period.ts`.
 
 ## Decisions
 
