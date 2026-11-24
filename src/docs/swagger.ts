@@ -1,0 +1,65 @@
+import path from 'node:path';
+import swaggerJsdoc from 'swagger-jsdoc';
+
+const options: swaggerJsdoc.Options = {
+  definition: {
+    openapi: '3.0.3',
+    info: {
+      title: 'Flowater API',
+      version: '1.0.0',
+      description: 'API para consultar el consumo de agua medido por Flowater.',
+    },
+    servers: [{ url: 'http://localhost:3000' }],
+    components: {
+      schemas: {
+        TodayConsumption: {
+          type: 'object',
+          required: ['liters', 'percentage'],
+          properties: {
+            liters: {
+              type: 'integer',
+              description: 'Litros consumidos hoy.',
+              example: 120,
+            },
+            percentage: {
+              type: 'integer',
+              description: 'Porcentaje de consumo; puede ser negativo.',
+              example: 15,
+            },
+          },
+        },
+        Consumption: {
+          type: 'object',
+          required: ['timestamp', 'liters'],
+          properties: {
+            timestamp: {
+              type: 'string',
+              format: 'date-time',
+              description: 'Inicio del intervalo, en ISO 8601 UTC.',
+              example: '2026-11-18T06:00:00.000Z',
+            },
+            liters: {
+              type: 'integer',
+              description: 'Litros consumidos en el intervalo.',
+              example: 42,
+            },
+          },
+        },
+        Error: {
+          type: 'object',
+          required: ['error'],
+          properties: {
+            error: {
+              type: 'string',
+              description: 'Mensaje de error.',
+              example: 'Parámetros inválidos',
+            },
+          },
+        },
+      },
+    },
+  },
+  apis: [path.join(import.meta.dirname, '../routes/*.{ts,js}')],
+};
+
+export const swaggerSpec = swaggerJsdoc(options);
