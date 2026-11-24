@@ -1,4 +1,6 @@
 import express from 'express';
+import swaggerUi from 'swagger-ui-express';
+import { swaggerSpec } from './docs/swagger.js';
 import alertRoutes from './routes/alerts.js';
 import consumptionRoutes from './routes/consumption.js';
 import flowRoutes from './routes/flow.js';
@@ -7,6 +9,13 @@ import { startMqtt } from './helpers/mqtt-client.js';
 const app = express();
 
 app.use(express.json());
+
+if (process.env.NODE_ENV !== 'production') {
+  app.get('/docs.json', (_req, res) => {
+    res.json(swaggerSpec);
+  });
+  app.use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+}
 
 app.use('/alerts', alertRoutes);
 app.use('/flow', flowRoutes);
