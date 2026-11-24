@@ -15,3 +15,9 @@ export const dayBucketStart = (from: Date) => {
   const d = from.getDate();
   return (i: number): Date => new Date(y, m, d + i);
 };
+
+export const monthBucketStart = (from: Date) => {
+  const y = from.getFullYear();
+  const m = from.getMonth();
+  return (i: number): Date => new Date(y, m + i, 1);
+};
