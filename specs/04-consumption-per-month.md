@@ -1,6 +1,6 @@
 # SPEC 04 — Consumo por mes en un intervalo
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** Spec 01 (`calculateLiters`, tabla `reading`), Spec 03 (`Consumption`, `calculateLitersPerBucket`, `getLitersPerBucketBetween`, `bucket-starts.ts`)
 > **Date:** 2026-11-23
 > **Objective:** `GET /consumption/per/month?from=<YYYY-MM>&to=<YYYY-MM>` devuelve un `Consumption[]` con los litros consumidos en cada mes calendario dentro del intervalo `[from, to]` (ambos inclusivos).
