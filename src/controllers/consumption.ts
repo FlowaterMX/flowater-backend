@@ -3,7 +3,7 @@ import type { Request, Response } from 'express';
 import { getLitersBetween } from '../helpers/get-liters-between.js';
 import { dayBucketStart, hourBucketStart } from '../helpers/bucket-starts.js';
 import { getLitersPerBucketBetween } from '../helpers/get-liters-per-bucket-between.js';
-import { parseLocalDate } from '../helpers/parse-local-date.js';
+import { parseLocalDate } from '../helpers/parse-local-period.js';
 import type { Consumption, TodayConsumption } from '../models/consumption.js';
 
 export const getToday = async (
