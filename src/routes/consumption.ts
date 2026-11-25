@@ -73,7 +73,97 @@ router.get('/today', getToday);
  *               $ref: '#/components/schemas/Error'
  */
 router.get('/per/hour', getPerHour);
+/**
+ * @openapi
+ * /consumption/per/day:
+ *   get:
+ *     summary: Consumo por día
+ *     description: >
+ *       Devuelve el consumo agrupado por día en el rango [from, to]:
+ *       ambos extremos son inclusivos. Debe cumplirse `from <= to`.
+ *     parameters:
+ *       - in: query
+ *         name: from
+ *         required: true
+ *         description: Primer día del rango (inclusivo), en formato YYYY-MM-DD.
+ *         schema:
+ *           type: string
+ *           example: '2026-11-18'
+ *       - in: query
+ *         name: to
+ *         required: true
+ *         description: Último día del rango (inclusivo), en formato YYYY-MM-DD.
+ *         schema:
+ *           type: string
+ *           example: '2026-11-20'
+ *     responses:
+ *       200:
+ *         description: Consumo por día dentro del rango.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 $ref: '#/components/schemas/Consumption'
+ *       400:
+ *         description: Parámetros inválidos o ausentes.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Error interno del servidor.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
 router.get('/per/day', getPerDay);
+/**
+ * @openapi
+ * /consumption/per/month:
+ *   get:
+ *     summary: Consumo por mes
+ *     description: >
+ *       Devuelve el consumo agrupado por mes en el rango [from, to]:
+ *       ambos extremos son inclusivos. Debe cumplirse `from <= to`.
+ *     parameters:
+ *       - in: query
+ *         name: from
+ *         required: true
+ *         description: Primer mes del rango (inclusivo), en formato YYYY-MM.
+ *         schema:
+ *           type: string
+ *           example: '2026-09'
+ *       - in: query
+ *         name: to
+ *         required: true
+ *         description: Último mes del rango (inclusivo), en formato YYYY-MM.
+ *         schema:
+ *           type: string
+ *           example: '2026-11'
+ *     responses:
+ *       200:
+ *         description: Consumo por mes dentro del rango.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 $ref: '#/components/schemas/Consumption'
+ *       400:
+ *         description: Parámetros inválidos o ausentes.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Error interno del servidor.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
 router.get('/per/month', getPerMonth);
 
 export default router;
