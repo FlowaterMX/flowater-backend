@@ -1,5 +1,6 @@
 import express from 'express';
 import swaggerUi from 'swagger-ui-express';
+import cors from 'cors';
 import { swaggerSpec } from './docs/swagger.js';
 import alertRoutes from './routes/alerts.js';
 import consumptionRoutes from './routes/consumption.js';
@@ -9,6 +10,7 @@ import { startMqtt } from './helpers/mqtt-client.js';
 const app = express();
 
 app.use(express.json());
+app.use(cors());
 
 if (process.env.NODE_ENV !== 'production') {
   app.get('/docs.json', (_req, res) => {
