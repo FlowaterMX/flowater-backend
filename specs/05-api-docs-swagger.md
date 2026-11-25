@@ -1,6 +1,6 @@
 # SPEC 05 — Documentación de la API con Swagger
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** Spec 01–04 (endpoints `/consumption/today`, `/per/hour`, `/per/day`, `/per/month`)
 > **Date:** 2026-11-24
 > **Objective:** El backend sirve en `GET /docs` una UI de Swagger generada con `swagger-jsdoc` + `swagger-ui-express` que documenta los endpoints de `/consumption`, y el OpenAPI crudo en `GET /docs.json`, solo cuando `NODE_ENV !== 'production'`.
@@ -43,9 +43,9 @@ const options: swaggerJsdoc.Options = {
     servers: [{ url: 'http://localhost:3000' }],
     components: {
       schemas: {
-        TodayConsumption: { /* liters: integer, percentage: integer */ },
-        Consumption: { /* timestamp: string date-time, liters: integer */ },
-        Error: { /* error: string */ },
+        TodayConsumption: {/* liters: integer, percentage: integer */},
+        Consumption: {/* timestamp: string date-time, liters: integer */},
+        Error: {/* error: string */},
       },
     },
   },
@@ -79,20 +79,20 @@ Convenciones:
 
 ## Acceptance criteria
 
-- [ ] `npm run type-check`, `npm run lint` y `npm run format:check` pasan sin errores ni warnings nuevos.
-- [ ] Con `npm run dev` (sin `NODE_ENV`), `GET /docs` responde 200 y muestra la UI de Swagger.
-- [ ] `GET /docs.json` responde 200 con `Content-Type: application/json` y `openapi` igual a `3.0.3`.
-- [ ] `/docs.json` contiene exactamente 4 paths: `/consumption/today`, `/consumption/per/hour`, `/consumption/per/day`, `/consumption/per/month`, cada uno con operación `get`.
-- [ ] `/docs.json` contiene en `components.schemas` exactamente `TodayConsumption`, `Consumption` y `Error`.
-- [ ] `/consumption/today` documenta respuestas 200 (`TodayConsumption`) y 500 (`Error`), y ningún query param.
-- [ ] `/per/hour`, `/per/day` y `/per/month` documentan `from` y `to` como query params obligatorios, con formato y ejemplo (`ISO 8601`, `YYYY-MM-DD`, `YYYY-MM` respectivamente).
-- [ ] `/per/hour`, `/per/day` y `/per/month` documentan respuestas 200 (`Consumption[]`), 400 (`Error`) y 500 (`Error`).
-- [ ] "Try it out" de cada uno de los 4 endpoints desde `/docs` devuelve la misma respuesta que la llamada directa por curl.
-- [ ] Con `NODE_ENV=production`, `GET /docs` y `GET /docs.json` responden 404.
-- [ ] `npm run build` termina sin errores y `npm start` (sin `NODE_ENV`) sirve `/docs` con los 4 endpoints desde `dist`.
-- [ ] Las descripciones, summaries y ejemplos de la doc están en español.
-- [ ] `GET /consumption/today`, `/per/hour`, `/per/day` y `/per/month` producen la misma salida que antes de esta spec.
-- [ ] `src/controllers/consumption.ts` no tiene cambios en el diff.
+- [x] `npm run type-check`, `npm run lint` y `npm run format:check` pasan sin errores ni warnings nuevos.
+- [x] Con `npm run dev` (sin `NODE_ENV`), `GET /docs` responde 200 y muestra la UI de Swagger.
+- [x] `GET /docs.json` responde 200 con `Content-Type: application/json` y `openapi` igual a `3.0.3`.
+- [x] `/docs.json` contiene exactamente 4 paths: `/consumption/today`, `/consumption/per/hour`, `/consumption/per/day`, `/consumption/per/month`, cada uno con operación `get`.
+- [x] `/docs.json` contiene en `components.schemas` exactamente `TodayConsumption`, `Consumption` y `Error`.
+- [x] `/consumption/today` documenta respuestas 200 (`TodayConsumption`) y 500 (`Error`), y ningún query param.
+- [x] `/per/hour`, `/per/day` y `/per/month` documentan `from` y `to` como query params obligatorios, con formato y ejemplo (`ISO 8601`, `YYYY-MM-DD`, `YYYY-MM` respectivamente).
+- [x] `/per/hour`, `/per/day` y `/per/month` documentan respuestas 200 (`Consumption[]`), 400 (`Error`) y 500 (`Error`).
+- [x] "Try it out" de cada uno de los 4 endpoints desde `/docs` devuelve la misma respuesta que la llamada directa por curl.
+- [x] Con `NODE_ENV=production`, `GET /docs` y `GET /docs.json` responden 404.
+- [x] `npm run build` termina sin errores y `npm start` (sin `NODE_ENV`) sirve `/docs` con los 4 endpoints desde `dist`.
+- [x] Las descripciones, summaries y ejemplos de la doc están en español.
+- [x] `GET /consumption/today`, `/per/hour`, `/per/day` y `/per/month` producen la misma salida que antes de esta spec.
+- [x] `src/controllers/consumption.ts` no tiene cambios en el diff.
 
 ## Decisions
 
@@ -113,14 +113,14 @@ Convenciones:
 
 ## Risks
 
-| Risk                                                                                                                                       | Mitigation                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
-| La doc se desincroniza del código: cambia un endpoint o `src/models/consumption.ts` y nadie actualiza las anotaciones o `swagger.ts`.     | Schemas y anotaciones a mano son decisión explícita. Specs futuras que cambien un endpoint deben tocar su `@openapi`. |
-| `npm start` no define `NODE_ENV`, así que en producción la doc queda expuesta si no se define `NODE_ENV=production`.                       | Documentar en el paso 7 que se requiere `NODE_ENV=production` en el despliegue. Cambiar el script queda fuera.        |
-| El glob de `apis` no encuentra archivos en `dist` (`.js`) o en `src` (`.ts`) y `/docs.json` sale sin paths, sin error visible.             | Glob con `import.meta.dirname` y `*.{ts,js}`. Criterios de aceptación verifican los 4 paths en dev y en `dist`.       |
-| `tsc` elimina los comentarios `/** @openapi */` del build y `dist` no tiene anotaciones.                                                   | `removeComments` no está activo en el tsconfig actual. El paso 7 y su criterio lo verifican con `npm run build`.      |
-| YAML mal indentado en un bloque `@openapi` hace que `swagger-jsdoc` falle o ignore la operación.                                           | Verificar `/docs.json` y la UI tras cada paso de anotación (4 a 6).                                                   |
-| Los ejemplos de la doc caducan o no coinciden con el comportamiento real (p. ej. `to` exclusivo en `/per/hour`, inclusivo en day/month).  | Cada anotación describe explícitamente la semántica del rango. "Try it out" contrasta doc y respuesta real.           |
+| Risk                                                                                                                                     | Mitigation                                                                                                            |
+| ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| La doc se desincroniza del código: cambia un endpoint o `src/models/consumption.ts` y nadie actualiza las anotaciones o `swagger.ts`.    | Schemas y anotaciones a mano son decisión explícita. Specs futuras que cambien un endpoint deben tocar su `@openapi`. |
+| `npm start` no define `NODE_ENV`, así que en producción la doc queda expuesta si no se define `NODE_ENV=production`.                     | Documentar en el paso 7 que se requiere `NODE_ENV=production` en el despliegue. Cambiar el script queda fuera.        |
+| El glob de `apis` no encuentra archivos en `dist` (`.js`) o en `src` (`.ts`) y `/docs.json` sale sin paths, sin error visible.           | Glob con `import.meta.dirname` y `*.{ts,js}`. Criterios de aceptación verifican los 4 paths en dev y en `dist`.       |
+| `tsc` elimina los comentarios `/** @openapi */` del build y `dist` no tiene anotaciones.                                                 | `removeComments` no está activo en el tsconfig actual. El paso 7 y su criterio lo verifican con `npm run build`.      |
+| YAML mal indentado en un bloque `@openapi` hace que `swagger-jsdoc` falle o ignore la operación.                                         | Verificar `/docs.json` y la UI tras cada paso de anotación (4 a 6).                                                   |
+| Los ejemplos de la doc caducan o no coinciden con el comportamiento real (p. ej. `to` exclusivo en `/per/hour`, inclusivo en day/month). | Cada anotación describe explícitamente la semántica del rango. "Try it out" contrasta doc y respuesta real.           |
 
 ## What is **not** in this spec
 
