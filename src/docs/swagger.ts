@@ -28,6 +28,24 @@ const options: swaggerJsdoc.Options = {
             },
           },
         },
+        TodayFlow: {
+          type: 'object',
+          required: ['l_min', 'percentage'],
+          properties: {
+            l_min: {
+              type: 'number',
+              description:
+                'Flujo promedio de hoy en L/min (ponderado por tiempo, solo intervalos con flujo > 0), con 2 decimales.',
+              example: 3.45,
+            },
+            percentage: {
+              type: 'integer',
+              description:
+                'Variación porcentual del flujo promedio respecto a ayer completo; puede ser negativo. 0 si ayer no tuvo flujo.',
+              example: -12,
+            },
+          },
+        },
         Consumption: {
           type: 'object',
           required: ['timestamp', 'liters'],
