@@ -1,7 +1,5 @@
+import { MAX_DELTA_S, MEDIUM_FLOW_MIN_L_MIN } from '../constants.js';
 import type { Reading } from '../models/reading.js';
-
-const MEDIUM_FLOW_MIN_L_MIN = 1; // mínimo fiable del YF-S201
-const MAX_DELTA_S = 7; // sobre este Δt el intervalo se descarta (aporta 0 L)
 
 export const calculateLiters = (rows: Reading[], previous: Reading | null): number => {
   let liters = 0;
