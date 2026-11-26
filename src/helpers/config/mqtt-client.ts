@@ -1,6 +1,6 @@
 import mqtt from 'mqtt';
-import { saveReading } from '../controllers/reading.js';
-import type { NewReading } from '../models/reading.js';
+import { saveReading } from '../../controllers/reading.js';
+import type { NewReading } from '../../models/reading.js';
 
 const TELEMETRY_TOPIC = 'telemetria';
 

@@ -5,7 +5,7 @@ import { swaggerSpec } from './docs/swagger.js';
 import alertRoutes from './routes/alerts.js';
 import consumptionRoutes from './routes/consumption.js';
 import flowRoutes from './routes/flow.js';
-import { startMqtt } from './helpers/mqtt-client.js';
+import { startMqtt } from './helpers/config/mqtt-client.js';
 
 const app = express();
 

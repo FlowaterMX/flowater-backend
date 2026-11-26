@@ -1,5 +1,5 @@
-import type { Consumption } from '../models/consumption.js';
-import type { Reading } from '../models/reading.js';
+import type { Consumption } from '../../models/consumption.js';
+import type { Reading } from '../../models/reading.js';
 import { calculateLiters } from './calculate-liters.js';
 
 export const calculateLitersPerBucket = (

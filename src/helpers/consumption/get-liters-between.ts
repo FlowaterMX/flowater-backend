@@ -1,6 +1,6 @@
-import type { ReadingRow } from '../models/reading.js';
+import type { ReadingRow } from '../../models/reading.js';
 import { calculateLiters } from './calculate-liters.js';
-import pool from './mysql-config.js';
+import pool from '../config/mysql-config.js';
 
 export const getLitersBetween = async (start: Date, end: Date): Promise<number> => {
   const [previousRows] = await pool.query<ReadingRow[]>(

@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
 
-import { getAverageFlowBetween } from '../helpers/get-average-flow-between.js';
+import { getAverageFlowBetween } from '../helpers/flow/get-average-flow-between.js';
 import type { TodayFlow } from '../models/flow.js';
 
 export const getToday = async (_req: Request, res: Response<TodayFlow | { error: string }>) => {

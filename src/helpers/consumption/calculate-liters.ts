@@ -1,6 +1,6 @@
-import { MAX_DELTA_S } from '../constants.js';
-import type { Reading } from '../models/reading.js';
-import { getEffectiveFlow } from './get-effective-flow.js';
+import { MAX_DELTA_S } from '../../constants.js';
+import type { Reading } from '../../models/reading.js';
+import { getEffectiveFlow } from '../flow/get-effective-flow.js';
 
 export const calculateLiters = (rows: Reading[], previous: Reading | null): number => {
   let liters = 0;

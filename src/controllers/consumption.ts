@@ -1,9 +1,13 @@
 import type { Request, Response } from 'express';
 
-import { getLitersBetween } from '../helpers/get-liters-between.js';
-import { dayBucketStart, hourBucketStart, monthBucketStart } from '../helpers/bucket-starts.js';
-import { getLitersPerBucketBetween } from '../helpers/get-liters-per-bucket-between.js';
-import { parseLocalDate, parseLocalMonth } from '../helpers/parse-local-period.js';
+import { getLitersBetween } from '../helpers/consumption/get-liters-between.js';
+import {
+  dayBucketStart,
+  hourBucketStart,
+  monthBucketStart,
+} from '../helpers/consumption/bucket-starts.js';
+import { getLitersPerBucketBetween } from '../helpers/consumption/get-liters-per-bucket-between.js';
+import { parseLocalDate, parseLocalMonth } from '../helpers/consumption/parse-local-period.js';
 import type { Consumption, TodayConsumption } from '../models/consumption.js';
 
 export const getToday = async (

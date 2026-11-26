@@ -1,7 +1,7 @@
-import type { Consumption } from '../models/consumption.js';
-import type { ReadingRow } from '../models/reading.js';
+import type { Consumption } from '../../models/consumption.js';
+import type { ReadingRow } from '../../models/reading.js';
 import { calculateLitersPerBucket } from './calculate-liters-per-bucket.js';
-import pool from './mysql-config.js';
+import pool from '../config/mysql-config.js';
 
 export const getLitersPerBucketBetween = async (
   from: Date,

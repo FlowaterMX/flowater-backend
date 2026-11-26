@@ -1,6 +1,6 @@
-import type { ReadingRow } from '../models/reading.js';
+import type { ReadingRow } from '../../models/reading.js';
 import { calculateFlowTime } from './calculate-flow-time.js';
-import pool from './mysql-config.js';
+import pool from '../config/mysql-config.js';
 
 export const getAverageFlowBetween = async (start: Date, end: Date): Promise<number> => {
   const [previousRows] = await pool.query<ReadingRow[]>(

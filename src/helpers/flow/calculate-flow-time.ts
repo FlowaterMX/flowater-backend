@@ -1,5 +1,5 @@
-import { MAX_DELTA_S } from '../constants.js';
-import type { Reading } from '../models/reading.js';
+import { MAX_DELTA_S } from '../../constants.js';
+import type { Reading } from '../../models/reading.js';
 import { getEffectiveFlow } from './get-effective-flow.js';
 
 export const calculateFlowTime = (
