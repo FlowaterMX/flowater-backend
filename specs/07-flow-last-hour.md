@@ -1,6 +1,6 @@
 # SPEC 07 — Flujo de la última hora en buckets de 5 minutos
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 01 (tabla `reading`, regla de Δt), SPEC 02 (bucketing y atribución), SPEC 05 (OpenAPI/Swagger), SPEC 06 (`getEffectiveFlow`, `calculateFlowTime`)
 > **Date:** 2026-11-25
 > **Objective:** `GET /flow/last-hour` devuelve un array de 12 `{ time, l_min }` con el flujo promedio (L/min) de los últimos 12 buckets de 5 minutos, incluido el actual, alineados a múltiplos de 5 min.
@@ -110,29 +110,29 @@ Convenciones:
 
 ## Acceptance criteria
 
-- [ ] `npm run type-check`, `npm run lint` y `npm run format:check` pasan sin errores ni warnings nuevos.
-- [ ] `GET /flow/last-hour` responde 200 con un array de exactamente 12 elementos.
-- [ ] Cada elemento tiene exactamente dos claves: `time` (string ISO 8601 UTC en el JSON, `Date` en el tipo TS) y `l_min` (number).
-- [ ] El array viene ordenado por `time` ascendente, y cada `time` está 5 min después del anterior.
-- [ ] Con el servidor a las 8:25:00 (hora local), la ventana es `[7:30, 8:30)` y los `time` van de 7:30 a 8:25.
-- [ ] A las 8:26, 8:27 y 8:29:59 el resultado usa los mismos `time` (7:30 a 8:25). A las 8:30:00 pasan a ser 7:35 a 8:30.
-- [ ] Todos los `time` tienen minutos múltiplos de 5, y segundos y milisegundos en 0. El último `time` es `ahora` truncado al múltiplo de 5.
-- [ ] `l_min` tiene como máximo 2 decimales.
-- [ ] Un bucket sin lecturas, o sin intervalos con flujo > 0, tiene `l_min: 0`. El array sigue teniendo 12 elementos.
-- [ ] El último bucket (en curso) calcula su `l_min` solo con las lecturas transcurridas hasta ahora.
-- [ ] Con 12 intervalos de 5 s a `medium_flow = 3` L/min dentro de un bucket, su `l_min` = 3.
-- [ ] Con 6 intervalos de 5 s a `medium_flow = 3` y 6 de 5 s a flujo 0 en un bucket, su `l_min` = 3 (los ceros no cuentan).
-- [ ] Con 5 s a 2 L/min y 2 s a 4 L/min en un bucket, su `l_min` = 2.57 (promedio ponderado).
-- [ ] Con `medium_flow = 0.5` y `light_flow = 0.2`, el flujo usado es 0.2 L/min. Con `medium_flow = 1`, se usa `medium_flow`.
-- [ ] Un intervalo de Δt = 7 s se cuenta. Uno de Δt = 8 s no suma ni a litros ni a minutos.
-- [ ] La primera lectura de la ventana usa como Δt la diferencia contra la última lectura anterior a `from`. Si es mayor a 7 s, no cuenta. Sin lectura previa, no cuenta y no lanza error.
-- [ ] Un intervalo cuya lectura posterior está a las 8:25:00, a las 8:26 o a las 8:29:59 cuenta en el bucket `8:25`.
-- [ ] Un intervalo que cruza el límite entre buckets (lectura a 7:34:58 y siguiente a 7:35:03) se atribuye al bucket `7:35`.
-- [ ] Una lectura a las 7:29:59 no afecta ningún bucket (es anterior a `from`). Una a las 7:30:00 cuenta en el bucket `7:30`.
-- [ ] Un bucket vacío en medio de la ventana no rompe el Δt del bucket siguiente: la `previous` es la última lectura real vista.
-- [ ] Si MySQL no responde, devuelve 500 con `{ "error": "..." }` y no cuelga el proceso.
-- [ ] `GET /flow/today` y `/consumption/*` producen la misma salida que antes.
-- [ ] `/docs.json` incluye `GET /flow/last-hour` con respuestas 200 (array de `LastHourFlowBucket`, con `time` como `string` `date-time`) y 500 (`Error`), y `/docs` lo muestra.
+- [x] `npm run type-check`, `npm run lint` y `npm run format:check` pasan sin errores ni warnings nuevos.
+- [x] `GET /flow/last-hour` responde 200 con un array de exactamente 12 elementos.
+- [x] Cada elemento tiene exactamente dos claves: `time` (string ISO 8601 UTC en el JSON, `Date` en el tipo TS) y `l_min` (number).
+- [x] El array viene ordenado por `time` ascendente, y cada `time` está 5 min después del anterior.
+- [x] Con el servidor a las 8:25:00 (hora local), la ventana es `[7:30, 8:30)` y los `time` van de 7:30 a 8:25.
+- [x] A las 8:26, 8:27 y 8:29:59 el resultado usa los mismos `time` (7:30 a 8:25). A las 8:30:00 pasan a ser 7:35 a 8:30.
+- [x] Todos los `time` tienen minutos múltiplos de 5, y segundos y milisegundos en 0. El último `time` es `ahora` truncado al múltiplo de 5.
+- [x] `l_min` tiene como máximo 2 decimales.
+- [x] Un bucket sin lecturas, o sin intervalos con flujo > 0, tiene `l_min: 0`. El array sigue teniendo 12 elementos.
+- [x] El último bucket (en curso) calcula su `l_min` solo con las lecturas transcurridas hasta ahora.
+- [x] Con 12 intervalos de 5 s a `medium_flow = 3` L/min dentro de un bucket, su `l_min` = 3.
+- [x] Con 6 intervalos de 5 s a `medium_flow = 3` y 6 de 5 s a flujo 0 en un bucket, su `l_min` = 3 (los ceros no cuentan).
+- [x] Con 5 s a 2 L/min y 2 s a 4 L/min en un bucket, su `l_min` = 2.57 (promedio ponderado).
+- [x] Con `medium_flow = 0.5` y `light_flow = 0.2`, el flujo usado es 0.2 L/min. Con `medium_flow = 1`, se usa `medium_flow`.
+- [x] Un intervalo de Δt = 7 s se cuenta. Uno de Δt = 8 s no suma ni a litros ni a minutos.
+- [x] La primera lectura de la ventana usa como Δt la diferencia contra la última lectura anterior a `from`. Si es mayor a 7 s, no cuenta. Sin lectura previa, no cuenta y no lanza error.
+- [x] Un intervalo cuya lectura posterior está a las 8:25:00, a las 8:26 o a las 8:29:59 cuenta en el bucket `8:25`.
+- [x] Un intervalo que cruza el límite entre buckets (lectura a 7:34:58 y siguiente a 7:35:03) se atribuye al bucket `7:35`.
+- [x] Una lectura a las 7:29:59 no afecta ningún bucket (es anterior a `from`). Una a las 7:30:00 cuenta en el bucket `7:30`.
+- [x] Un bucket vacío en medio de la ventana no rompe el Δt del bucket siguiente: la `previous` es la última lectura real vista.
+- [x] Si MySQL no responde, devuelve 500 con `{ "error": "..." }` y no cuelga el proceso.
+- [x] `GET /flow/today` y `/consumption/*` producen la misma salida que antes.
+- [x] `/docs.json` incluye `GET /flow/last-hour` con respuestas 200 (array de `LastHourFlowBucket`, con `time` como `string` `date-time`) y 500 (`Error`), y `/docs` lo muestra.
 
 ## Decisions
 
