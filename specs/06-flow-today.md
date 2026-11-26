@@ -1,6 +1,6 @@
 # SPEC 06 — Flujo promedio de hoy y variación vs. ayer
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 01 (`calculateLiters`, flujo efectivo, tabla `reading`), SPEC 05 (OpenAPI/Swagger)
 > **Date:** 2026-11-24
 > **Objective:** `GET /flow/today` devuelve `{ l_min, percentage }` con el flujo promedio de hoy (L/min, ponderado por tiempo) y su variación porcentual respecto al promedio de ayer completo.
@@ -105,29 +105,29 @@ Convenciones:
 
 ## Acceptance criteria
 
-- [ ] `npm run type-check`, `npm run lint` y `npm run format:check` pasan sin errores ni warnings nuevos.
-- [ ] `GET /flow/today` responde 200 con un JSON de exactamente dos claves, `l_min` y `percentage`, ambas de tipo `number`.
-- [ ] `percentage` es siempre entero (`Number.isInteger` es true).
-- [ ] `l_min` tiene como máximo 2 decimales.
-- [ ] Con 12 intervalos de 5 s a `medium_flow = 3` L/min, `l_min` = 3.
-- [ ] Con 6 intervalos de 5 s a `medium_flow = 3` y 6 intervalos de 5 s a flujo 0, `l_min` = 3 (los ceros no cuentan).
-- [ ] Con 5 s a 2 L/min y 5 s a 4 L/min, `l_min` = 3 (promedio ponderado por tiempo).
-- [ ] Con 5 s a 2 L/min y 2 s a 4 L/min, `l_min` = 2.57 (ponderado, no media aritmética de 3).
-- [ ] Con `medium_flow = 0.5` y `light_flow = 0.2`, el flujo usado es 0.2 L/min (medium bajo el umbral 1).
-- [ ] Con `medium_flow = 1`, el flujo usado es `medium_flow` (el umbral es inclusivo).
-- [ ] Un intervalo de Δt = 7 s se cuenta. Un intervalo de Δt = 8 s no suma ni a litros ni a minutos.
-- [ ] La primera lectura de hoy usa como Δt la diferencia contra la última lectura anterior a las 00:00. Si esa diferencia es mayor a 7 s, no cuenta.
-- [ ] Sin ninguna lectura previa en la BD, la primera lectura no cuenta y no lanza error.
-- [ ] Con promedio hoy 3.6 y ayer 3.0, `percentage` = 20.
-- [ ] Con promedio hoy 2.4 y ayer 3.0, `percentage` = -20.
-- [ ] Con promedio ayer = 0, `percentage` = 0 y no es `Infinity` ni `NaN`.
-- [ ] Sin intervalos con flujo > 0 hoy ni ayer, responde `{ "l_min": 0, "percentage": 0 }`.
-- [ ] Sin intervalos con flujo > 0 hoy y con ayer > 0, responde `l_min` = 0 y `percentage` = -100.
-- [ ] Una lectura a las 23:59:58 de ayer cuenta como ayer. Una a las 00:00:00 de hoy cuenta como hoy.
-- [ ] Si MySQL no responde, devuelve 500 con `{ "error": "..." }` y no cuelga el proceso.
-- [ ] `GET /consumption/today` devuelve el mismo resultado que antes del refactor de `calculate-liters.ts` con los mismos datos.
-- [ ] `getLastHour` sigue sin cambios.
-- [ ] `/docs.json` incluye `GET /flow/today` con respuestas 200 (`TodayFlow`) y 500 (`Error`), y `/docs` lo muestra.
+- [x] `npm run type-check`, `npm run lint` y `npm run format:check` pasan sin errores ni warnings nuevos.
+- [x] `GET /flow/today` responde 200 con un JSON de exactamente dos claves, `l_min` y `percentage`, ambas de tipo `number`.
+- [x] `percentage` es siempre entero (`Number.isInteger` es true).
+- [x] `l_min` tiene como máximo 2 decimales.
+- [x] Con 12 intervalos de 5 s a `medium_flow = 3` L/min, `l_min` = 3.
+- [x] Con 6 intervalos de 5 s a `medium_flow = 3` y 6 intervalos de 5 s a flujo 0, `l_min` = 3 (los ceros no cuentan).
+- [x] Con 5 s a 2 L/min y 5 s a 4 L/min, `l_min` = 3 (promedio ponderado por tiempo).
+- [x] Con 5 s a 2 L/min y 2 s a 4 L/min, `l_min` = 2.57 (ponderado, no media aritmética de 3).
+- [x] Con `medium_flow = 0.5` y `light_flow = 0.2`, el flujo usado es 0.2 L/min (medium bajo el umbral 1).
+- [x] Con `medium_flow = 1`, el flujo usado es `medium_flow` (el umbral es inclusivo).
+- [x] Un intervalo de Δt = 7 s se cuenta. Un intervalo de Δt = 8 s no suma ni a litros ni a minutos.
+- [x] La primera lectura de hoy usa como Δt la diferencia contra la última lectura anterior a las 00:00. Si esa diferencia es mayor a 7 s, no cuenta.
+- [x] Sin ninguna lectura previa en la BD, la primera lectura no cuenta y no lanza error.
+- [x] Con promedio hoy 3.6 y ayer 3.0, `percentage` = 20.
+- [x] Con promedio hoy 2.4 y ayer 3.0, `percentage` = -20.
+- [x] Con promedio ayer = 0, `percentage` = 0 y no es `Infinity` ni `NaN`.
+- [x] Sin intervalos con flujo > 0 hoy ni ayer, responde `{ "l_min": 0, "percentage": 0 }`.
+- [x] Sin intervalos con flujo > 0 hoy y con ayer > 0, responde `l_min` = 0 y `percentage` = -100.
+- [x] Una lectura a las 23:59:58 de ayer cuenta como ayer. Una a las 00:00:00 de hoy cuenta como hoy.
+- [x] Si MySQL no responde, devuelve 500 con `{ "error": "..." }` y no cuelga el proceso.
+- [x] `GET /consumption/today` devuelve el mismo resultado que antes del refactor de `calculate-liters.ts` con los mismos datos.
+- [x] `getLastHour` sigue sin cambios.
+- [x] `/docs.json` incluye `GET /flow/today` con respuestas 200 (`TodayFlow`) y 500 (`Error`), y `/docs` lo muestra.
 
 ## Decisions
 
