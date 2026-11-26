@@ -9,7 +9,16 @@ export const hourBucketStart = (from: Date) => {
   return (i: number): Date => new Date(y, m, d, h + i);
 };
 
-export const dayBucketStart = (from: Date) => {
+export const minuteBucketStart = (from: Date, minutes: number) => {
+  const y = from.getFullYear();
+  const m = from.getMonth();
+  const d = from.getDate();
+  const h = from.getHours();
+  const min = from.getMinutes();
+  return (i: number): Date => new Date(y, m, d, h, min + i * minutes);
+};
+
+export const dayBucketStart =(from: Date) => {
   const y = from.getFullYear();
   const m = from.getMonth();
   const d = from.getDate();
