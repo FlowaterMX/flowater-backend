@@ -46,6 +46,24 @@ const options: swaggerJsdoc.Options = {
             },
           },
         },
+        LastHourFlowBucket: {
+          type: 'object',
+          required: ['time', 'l_min'],
+          properties: {
+            time: {
+              type: 'string',
+              format: 'date-time',
+              description: 'Inicio del bucket de 5 min, en ISO 8601 UTC.',
+              example: '2026-11-25T14:25:00.000Z',
+            },
+            l_min: {
+              type: 'number',
+              description:
+                'Flujo promedio del bucket en L/min (ponderado por tiempo, solo intervalos con flujo > 0), con 2 decimales. 0 si no hay intervalos con flujo > 0.',
+              example: 2.57,
+            },
+          },
+        },
         Consumption: {
           type: 'object',
           required: ['timestamp', 'liters'],
