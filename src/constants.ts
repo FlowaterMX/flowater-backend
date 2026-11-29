@@ -9,3 +9,11 @@ export const TAP_OPEN_ALERT_AFTER_S = 30;
 export const TAP_CLOSE_LOW_READINGS = 3;
 export const TAP_OPEN_ALERT_TYPE = 'LLAVE_ABIERTA';
 export const TAP_OPEN_ALERT_MESSAGE = 'Llave abierta detectada';
+
+// Constantes de alertas de fuga
+export const LEAK_MIN_L_MIN = 0.3; // incluido
+export const LEAK_MAX_L_MIN = TAP_OPEN_MIN_L_MIN; // excluido
+export const LEAK_ALERT_AFTER_S = 30;
+export const LEAK_CLOSE_OUT_READINGS = 3;
+export const LEAK_ALERT_TYPE = 'FUGA';
+export const LEAK_ALERT_MESSAGE = 'Posible fuga de agua detectada';
