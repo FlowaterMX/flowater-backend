@@ -6,6 +6,7 @@ import alertRoutes from './routes/alerts.js';
 import consumptionRoutes from './routes/consumption.js';
 import flowRoutes from './routes/flow.js';
 import { startMqtt } from './helpers/config/mqtt-client.js';
+import { closeOrphanTapAlerts } from './controllers/alert.js';
 
 const app = express();
 
@@ -23,6 +24,7 @@ app.use('/alerts', alertRoutes);
 app.use('/flow', flowRoutes);
 app.use('/consumption', consumptionRoutes);
 
+await closeOrphanTapAlerts();
 startMqtt();
 
 app.listen(3000, () => {
