@@ -15,7 +15,7 @@ export interface TapDetection {
   action: TapAction | null;
 }
 
-type TapReading = Pick<Reading, 'timestamp' | 'light_flow' | 'medium_flow'>;
+export type TapReading = Pick<Reading, 'timestamp' | 'light_flow' | 'medium_flow'>;
 
 const secondsBetween = (from: Date, to: Date): number => (to.getTime() - from.getTime()) / 1000;
 
