@@ -80,23 +80,23 @@ Convenciones:
 
 Salvo que se indique otra cosa, los huecos entre lecturas son ≤ 7 s.
 
-- [ ] Con lecturas de flujo efectivo ≥ 1.5 que abarcan menos de 30 s, seguidas de cierre, no se crea ninguna alerta.
-- [ ] La primera lectura ≥ 1.5 con `timestamp − start_time ≥ 30 s` crea una fila en `alert`.
-- [ ] La fila tiene `type = 'LLAVE_ABIERTA'`, `message = 'Llave abierta detectada'`, `is_read = false` y `end_time = NULL`.
-- [ ] Su `start_time` es igual al `timestamp` en `reading` de la primera lectura del episodio.
-- [ ] Si el flujo sigue ≥ 1.5 varios minutos, no se crea una segunda alerta.
-- [ ] 1 o 2 lecturas seguidas < 1.5 seguidas de una ≥ 1.5 no cierran el episodio ni reinician su `start_time`.
-- [ ] Con 2 lecturas bajas, una ≥ 1.5 y otras 2 bajas, el episodio sigue abierto.
-- [ ] La tercera lectura baja consecutiva rellena `end_time` con el timestamp de la primera de las tres.
-- [ ] Una lectura con 1 o 2 bajas pendientes que cumple los 30 s no crea alerta, porque es < 1.5.
-- [ ] Tras un hueco > 7 s sin bajas pendientes, `end_time` es el timestamp de la última lectura antes del hueco.
-- [ ] Tras un hueco > 7 s con bajas pendientes, `end_time` es el timestamp de la primera lectura baja.
-- [ ] La lectura posterior a un hueco, si es ≥ 1.5, inicia un episodio nuevo con ese `start_time`.
-- [ ] Con `medium_flow < 1` y `light_flow ≥ 1.5`, la lectura cuenta como abierta.
-- [ ] Al reiniciar con una alerta abierta, su `end_time` queda igual al timestamp de la última lectura previa en `reading`.
-- [ ] Si falla el `INSERT` de la alerta, la siguiente lectura ≥ 1.5 del mismo episodio lo reintenta.
-- [ ] Un error al escribir alertas no detiene el backend ni impide guardar las lecturas siguientes.
-- [ ] `npm run type-check` y `npm run lint` terminan sin errores.
+- [x] Con lecturas de flujo efectivo ≥ 1.5 que abarcan menos de 30 s, seguidas de cierre, no se crea ninguna alerta.
+- [x] La primera lectura ≥ 1.5 con `timestamp − start_time ≥ 30 s` crea una fila en `alert`.
+- [x] La fila tiene `type = 'LLAVE_ABIERTA'`, `message = 'Llave abierta detectada'`, `is_read = false` y `end_time = NULL`.
+- [x] Su `start_time` es igual al `timestamp` en `reading` de la primera lectura del episodio.
+- [x] Si el flujo sigue ≥ 1.5 varios minutos, no se crea una segunda alerta.
+- [x] 1 o 2 lecturas seguidas < 1.5 seguidas de una ≥ 1.5 no cierran el episodio ni reinician su `start_time`.
+- [x] Con 2 lecturas bajas, una ≥ 1.5 y otras 2 bajas, el episodio sigue abierto.
+- [x] La tercera lectura baja consecutiva rellena `end_time` con el timestamp de la primera de las tres.
+- [x] Una lectura con 1 o 2 bajas pendientes que cumple los 30 s no crea alerta, porque es < 1.5.
+- [x] Tras un hueco > 7 s sin bajas pendientes, `end_time` es el timestamp de la última lectura antes del hueco.
+- [x] Tras un hueco > 7 s con bajas pendientes, `end_time` es el timestamp de la primera lectura baja.
+- [x] La lectura posterior a un hueco, si es ≥ 1.5, inicia un episodio nuevo con ese `start_time`.
+- [x] Con `medium_flow < 1` y `light_flow ≥ 1.5`, la lectura cuenta como abierta.
+- [x] Al reiniciar con una alerta abierta, su `end_time` queda igual al timestamp de la última lectura previa en `reading`.
+- [x] Si falla el `INSERT` de la alerta, la siguiente lectura ≥ 1.5 del mismo episodio lo reintenta.
+- [x] Un error al escribir alertas no detiene el backend ni impide guardar las lecturas siguientes.
+- [x] `npm run type-check` y `npm run lint` terminan sin errores.
 
 ## Decisions
 
@@ -119,14 +119,14 @@ Salvo que se indique otra cosa, los huecos entre lecturas son ≤ 7 s.
 
 ## Risks
 
-| Riesgo                                                                                                           | Mitigación                                                                               |
-| ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| El sensor deja de publicar y la alerta queda con `end_time = NULL`.                                              | Se cierra con la siguiente lectura (por hueco) o al reiniciar. Aceptado en este spec.    |
-| Falla el `UPDATE` de cierre y queda una alerta abierta. Un cierre posterior le pondría un `end_time` tardío.     | Se registra el error. Aceptado en este spec, sin reintentos.                             |
-| La cadena de promesas se rompe tras un error y deja de procesar lecturas.                                        | Capturar los errores en cada eslabón.                                                    |
-| La BD está lenta o colgada y las lecturas se acumulan en la cadena. Un timestamp tardío crearía huecos falsos.   | Asignar el timestamp al recibir el mensaje, antes de encolar.                            |
-| Varias instancias del backend suscritas al mismo broker duplican alertas.                                        | Se asume una sola instancia.                                                             |
-| Un uso normal y largo (ducha, llenar una cubeta) genera alerta con 30 s.                                         | Valor decidido. Se ajusta en `src/constants.ts`.                                         |
+| Riesgo                                                                                                         | Mitigación                                                                            |
+| -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| El sensor deja de publicar y la alerta queda con `end_time = NULL`.                                            | Se cierra con la siguiente lectura (por hueco) o al reiniciar. Aceptado en este spec. |
+| Falla el `UPDATE` de cierre y queda una alerta abierta. Un cierre posterior le pondría un `end_time` tardío.   | Se registra el error. Aceptado en este spec, sin reintentos.                          |
+| La cadena de promesas se rompe tras un error y deja de procesar lecturas.                                      | Capturar los errores en cada eslabón.                                                 |
+| La BD está lenta o colgada y las lecturas se acumulan en la cadena. Un timestamp tardío crearía huecos falsos. | Asignar el timestamp al recibir el mensaje, antes de encolar.                         |
+| Varias instancias del backend suscritas al mismo broker duplican alertas.                                      | Se asume una sola instancia.                                                          |
+| Un uso normal y largo (ducha, llenar una cubeta) genera alerta con 30 s.                                       | Valor decidido. Se ajusta en `src/constants.ts`.                                      |
 
 ## What is **not** in this spec
 
