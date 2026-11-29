@@ -1,6 +1,6 @@
 # SPEC 09 — Alerta de fuga de agua
 
-> **Status:** Draft
+> **Status:** Approved
 > **Depends on:** SPEC 01 (flujo efectivo, `MAX_DELTA_S`, tabla `reading`), SPEC 08 (detección por episodios, tabla `alert`, cola serial, cierre de huérfanas)
 > **Date:** 2026-11-29
 > **Objective:** Al llegar cada lectura, el backend crea una alerta `FUGA` cuando el flujo efectivo se mantiene entre 0.3 (incluido) y 1.5 L/min (excluido) durante 30 segundos o más, y registra su `end_time` cuando el episodio se cierra.
