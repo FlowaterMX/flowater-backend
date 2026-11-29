@@ -28,3 +28,15 @@ export const evaluateTapAlert = async (reading: TapReading) => {
     console.error('Error al escribir alerta de llave abierta:', error);
   }
 };
+
+// Llamar antes de conectar MQTT: así la última lectura es anterior al reinicio
+export const closeOrphanTapAlerts = async () => {
+  try {
+    await pool.execute(
+      'UPDATE alert SET end_time = (SELECT MAX(timestamp) FROM reading) WHERE type = ? AND end_time IS NULL',
+      [TAP_OPEN_ALERT_TYPE],
+    );
+  } catch (error) {
+    console.error('Error al cerrar alertas huérfanas:', error);
+  }
+};
