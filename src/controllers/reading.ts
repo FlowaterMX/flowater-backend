@@ -2,8 +2,12 @@ import pool from '../helpers/config/mysql-config.js';
 import type { NewReading } from '../models/reading.js';
 import { evaluateTapAlert } from './alert.js';
 
-export const saveReading = async ({ light_flow, medium_flow, water_distance }: NewReading) => {
-  const timestamp = new Date(); // momento de recepción del mensaje
+let readingQueue: Promise<void> = Promise.resolve();
+
+const processReading = async (
+  { light_flow, medium_flow, water_distance }: NewReading,
+  timestamp: Date,
+) => {
   try {
     await pool.execute(
       'INSERT INTO reading (timestamp, light_flow, medium_flow, water_distance) VALUES (?, ?, ?, ?)',
@@ -14,4 +18,13 @@ export const saveReading = async ({ light_flow, medium_flow, water_distance }: N
     return;
   }
   await evaluateTapAlert({ timestamp, light_flow, medium_flow });
+};
+
+export const saveReading = (reading: NewReading) => {
+  const timestamp = new Date(); // momento de recepción, antes de encolar
+  // El catch evita que un error rompa la cadena para las lecturas siguientes
+  readingQueue = readingQueue
+    .then(() => processReading(reading, timestamp))
+    .catch((error) => console.error('Error al procesar lectura:', error));
+  return readingQueue;
 };
