@@ -1,6 +1,6 @@
 import pool from '../helpers/config/mysql-config.js';
 import type { NewReading } from '../models/reading.js';
-import { evaluateTapAlert } from './alert.js';
+import { evaluateAlerts } from './alert.js';
 
 let readingQueue: Promise<void> = Promise.resolve();
 
@@ -17,7 +17,7 @@ const processReading = async (
     console.error('Error al guardar lectura:', error);
     return;
   }
-  await evaluateTapAlert({ timestamp, light_flow, medium_flow });
+  await evaluateAlerts({ timestamp, light_flow, medium_flow });
 };
 
 export const saveReading = (reading: NewReading) => {

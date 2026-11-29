@@ -1,42 +1,60 @@
-import { TAP_OPEN_ALERT_MESSAGE, TAP_OPEN_ALERT_TYPE } from '../constants.js';
-import { detectOpenTap, type TapReading } from '../helpers/alert/detect-open-tap.js';
+import { openTapRule } from '../helpers/alert/alert-rules.js';
+import { detectEpisode, type FlowReading } from '../helpers/alert/detect-episode.js';
 import pool from '../helpers/config/mysql-config.js';
-import type { TapEpisode } from '../models/alert.js';
+import type { AlertEpisode, AlertRule } from '../models/alert.js';
 
-let tapEpisode: TapEpisode | null = null;
+// Cada regla lleva su propio estado de episodio
+const trackers: { rule: AlertRule; episode: AlertEpisode | null }[] = [openTapRule].map((rule) => ({
+  rule,
+  episode: null,
+}));
 
-export const evaluateTapAlert = async (reading: TapReading) => {
-  const { episode, action } = detectOpenTap(tapEpisode, reading);
-  tapEpisode = episode;
-  if (!action) return;
+const evaluateRule = async (tracker: (typeof trackers)[number], reading: FlowReading) => {
+  const { rule } = tracker;
 
   try {
+    const { episode, action } = detectEpisode(rule, tracker.episode, reading);
+    tracker.episode = episode;
+    if (!action) return;
+
     if (action.type === 'create') {
-      await pool.execute(
-        'INSERT INTO alert (type, is_read, message, start_time, end_time) VALUES (?, ?, ?, ?, NULL)',
-        [TAP_OPEN_ALERT_TYPE, 0, TAP_OPEN_ALERT_MESSAGE, action.start_time],
-      );
+      try {
+        await pool.execute(
+          'INSERT INTO alert (type, is_read, message, start_time, end_time) VALUES (?, ?, ?, ?, NULL)',
+          [rule.type, 0, rule.message, action.start_time],
+        );
+      } catch (error) {
+        // Sin alerta guardada: la siguiente lectura en rango del episodio reintenta
+        if (tracker.episode) tracker.episode.alerted = false;
+        throw error;
+      }
     } else {
       await pool.execute('UPDATE alert SET end_time = ? WHERE type = ? AND end_time IS NULL', [
         action.end_time,
-        TAP_OPEN_ALERT_TYPE,
+        rule.type,
       ]);
     }
   } catch (error) {
-    // Sin alerta guardada: la siguiente lectura abierta del episodio reintenta
-    if (action.type === 'create' && tapEpisode) tapEpisode.alerted = false;
-    console.error('Error al escribir alerta de llave abierta:', error);
+    console.error(`Error al evaluar alerta ${rule.type}:`, error);
+  }
+};
+
+export const evaluateAlerts = async (reading: FlowReading) => {
+  for (const tracker of trackers) {
+    await evaluateRule(tracker, reading);
   }
 };
 
 // Llamar antes de conectar MQTT: así la última lectura es anterior al reinicio
-export const closeOrphanTapAlerts = async () => {
-  try {
-    await pool.execute(
-      'UPDATE alert SET end_time = (SELECT MAX(timestamp) FROM reading) WHERE type = ? AND end_time IS NULL',
-      [TAP_OPEN_ALERT_TYPE],
-    );
-  } catch (error) {
-    console.error('Error al cerrar alertas huérfanas:', error);
+export const closeOrphanAlerts = async () => {
+  for (const { rule } of trackers) {
+    try {
+      await pool.execute(
+        'UPDATE alert SET end_time = (SELECT MAX(timestamp) FROM reading) WHERE type = ? AND end_time IS NULL',
+        [rule.type],
+      );
+    } catch (error) {
+      console.error(`Error al cerrar alertas huérfanas ${rule.type}:`, error);
+    }
   }
 };
