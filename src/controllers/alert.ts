@@ -1,13 +1,15 @@
-import { openTapRule } from '../helpers/alert/alert-rules.js';
+import { leakRule, openTapRule } from '../helpers/alert/alert-rules.js';
 import { detectEpisode, type FlowReading } from '../helpers/alert/detect-episode.js';
 import pool from '../helpers/config/mysql-config.js';
 import type { AlertEpisode, AlertRule } from '../models/alert.js';
 
 // Cada regla lleva su propio estado de episodio
-const trackers: { rule: AlertRule; episode: AlertEpisode | null }[] = [openTapRule].map((rule) => ({
-  rule,
-  episode: null,
-}));
+const trackers: { rule: AlertRule; episode: AlertEpisode | null }[] = [openTapRule, leakRule].map(
+  (rule) => ({
+    rule,
+    episode: null,
+  }),
+);
 
 const evaluateRule = async (tracker: (typeof trackers)[number], reading: FlowReading) => {
   const { rule } = tracker;
