@@ -1,6 +1,6 @@
 import express from 'express';
 
-import { getAlerts, getUnseenAlerts } from '../controllers/alert.js';
+import { getAlerts, getUnseenAlerts, markAlertAsSeen } from '../controllers/alert.js';
 
 const router = express.Router();
 
@@ -54,6 +54,6 @@ router.get('/', getAlerts);
  */
 router.get('/unseen', getUnseenAlerts);
 
-router.patch('/:id', () => {});
+router.patch('/:id', markAlertAsSeen);
 
 export default router;
