@@ -1,6 +1,6 @@
 # SPEC 12 — Marcar alerta como vista
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 05 (OpenAPI/Swagger), SPEC 08 (tabla `alert`), SPEC 10 (schema `Error`, `src/controllers/alert.ts`), SPEC 11 (`GET /alerts/unseen`)
 > **Date:** 2026-11-29
 > **Objective:** `PATCH /alerts/:id` marca como vista (`is_read = 1`) la alerta indicada y responde 204.
@@ -74,25 +74,25 @@ Documentación OpenAPI:
 
 ## Acceptance criteria
 
-- [ ] `PATCH /alerts/:id` sobre una alerta con `is_read = 0` responde 204 sin body.
-- [ ] Tras el 204, esa fila tiene `is_read = 1`.
-- [ ] Las columnas `id`, `type`, `message`, `start_time` y `end_time` de esa fila no cambian.
-- [ ] Ninguna otra fila de `alert` cambia.
-- [ ] La alerta deja de aparecer en `GET /alerts/unseen`.
-- [ ] La alerta sigue en `GET /alerts`, con `is_read: true`.
-- [ ] Sobre una alerta ya vista responde 204 y la fila sigue con `is_read = 1`.
-- [ ] Funciona con alertas `LLAVE_ABIERTA` y `FUGA`.
-- [ ] Una alerta abierta se puede marcar: responde 204 y `end_time` sigue en `null`.
-- [ ] Al cerrar la detección esa alerta, recibe `end_time` y conserva `is_read = 1`.
-- [ ] Sin body responde 204. Con body `{ "is_read": false }` también responde 204 y deja `is_read = 1`.
-- [ ] Un `id` válido inexistente (`999999`) responde 404 con `{ "error": "Alerta no encontrada" }`.
-- [ ] `abc`, `0`, `-1`, `1.5`, `05` y `1e2` responden 404 con ese mismo body.
-- [ ] Con una fila `id = 5`, `PATCH /alerts/5abc` responde 404 y la fila no cambia.
-- [ ] Si MySQL no responde, un `id` válido devuelve 500 con `{ "error": "Error al marcar la alerta como vista" }` y el proceso sigue en ejecución.
-- [ ] `GET /alerts` y `GET /alerts/unseen` conservan su formato de respuesta.
-- [ ] `/docs.json` incluye `PATCH /alerts/{id}` con el parámetro `id` (requerido, `integer`, `minimum: 1`) y respuestas 204, 404 (`Error`) y 500 (`Error`).
-- [ ] `/docs` muestra `PATCH /alerts/{id}`.
-- [ ] `npm run type-check`, `npm run lint` y `npm run format:check` pasan sin errores ni warnings nuevos.
+- [x] `PATCH /alerts/:id` sobre una alerta con `is_read = 0` responde 204 sin body.
+- [x] Tras el 204, esa fila tiene `is_read = 1`.
+- [x] Las columnas `id`, `type`, `message`, `start_time` y `end_time` de esa fila no cambian.
+- [x] Ninguna otra fila de `alert` cambia.
+- [x] La alerta deja de aparecer en `GET /alerts/unseen`.
+- [x] La alerta sigue en `GET /alerts`, con `is_read: true`.
+- [x] Sobre una alerta ya vista responde 204 y la fila sigue con `is_read = 1`.
+- [x] Funciona con alertas `LLAVE_ABIERTA` y `FUGA`.
+- [x] Una alerta abierta se puede marcar: responde 204 y `end_time` sigue en `null`.
+- [x] Al cerrar la detección esa alerta, recibe `end_time` y conserva `is_read = 1`.
+- [x] Sin body responde 204. Con body `{ "is_read": false }` también responde 204 y deja `is_read = 1`.
+- [x] Un `id` válido inexistente (`999999`) responde 404 con `{ "error": "Alerta no encontrada" }`.
+- [x] `abc`, `0`, `-1`, `1.5`, `05` y `1e2` responden 404 con ese mismo body.
+- [x] Con una fila `id = 5`, `PATCH /alerts/5abc` responde 404 y la fila no cambia.
+- [x] Si MySQL no responde, un `id` válido devuelve 500 con `{ "error": "Error al marcar la alerta como vista" }` y el proceso sigue en ejecución.
+- [x] `GET /alerts` y `GET /alerts/unseen` conservan su formato de respuesta.
+- [x] `/docs.json` incluye `PATCH /alerts/{id}` con el parámetro `id` (requerido, `integer`, `minimum: 1`) y respuestas 204, 404 (`Error`) y 500 (`Error`).
+- [x] `/docs` muestra `PATCH /alerts/{id}`.
+- [x] `npm run type-check`, `npm run lint` y `npm run format:check` pasan sin errores ni warnings nuevos.
 
 ## Decisions
 
