@@ -1,5 +1,6 @@
 import type { Server } from 'node:http';
 import { WebSocket, WebSocketServer } from 'ws';
+import { LIVE_FLOW_STALE_AFTER_MS } from '../../constants.js';
 import { getEffectiveFlow } from '../flow/get-effective-flow.js';
 import type { LiveFlowMessage } from '../../models/flow.js';
 import type { NewReading } from '../../models/reading.js';
@@ -8,6 +9,7 @@ const LIVE_FLOW_PATH = '/flow/live';
 
 let currentState: LiveFlowMessage = { flow: null, timestamp: null };
 let wss: WebSocketServer | undefined;
+let staleTimer: NodeJS.Timeout | undefined;
 
 const broadcast = (message: LiveFlowMessage) => {
   const data = JSON.stringify(message);
@@ -18,6 +20,14 @@ const broadcast = (message: LiveFlowMessage) => {
 
 export const publishLiveFlow = (reading: NewReading, timestamp: Date) => {
   currentState = { flow: getEffectiveFlow(reading), timestamp };
+
+  // setTimeout y no setInterval: un solo aviso por silencio
+  clearTimeout(staleTimer);
+  staleTimer = setTimeout(() => {
+    currentState = { flow: null, timestamp };
+    broadcast(currentState);
+  }, LIVE_FLOW_STALE_AFTER_MS);
+
   broadcast(currentState);
 };
 
