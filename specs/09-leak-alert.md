@@ -113,34 +113,34 @@ Salvo que se indique otra cosa, los huecos entre lecturas son ≤ 7 s.
 
 **Fuga**
 
-- [ ] Con lecturas en rango que abarcan menos de 30 s, seguidas de cierre, no se crea ninguna alerta.
-- [ ] La primera lectura en rango con `timestamp − start_time ≥ 30 s` crea una fila en `alert`.
-- [ ] La fila tiene `type = 'FUGA'`, `message = 'Posible fuga de agua detectada'`, `is_read = false` y `end_time = NULL`.
-- [ ] Su `start_time` es igual al `timestamp` en `reading` de la primera lectura del episodio.
-- [ ] Un flujo efectivo de 0.3 cuenta como en rango. Uno de 0.29 no.
-- [ ] Un flujo efectivo de 1.49 cuenta como en rango. Uno de 1.5 no.
-- [ ] Con `medium_flow < 1`, el rango se evalúa con `light_flow`. Con `medium_flow` entre 1 y 1.49, con `medium_flow`.
-- [ ] Si el flujo sigue en rango varios minutos, no se crea una segunda alerta.
-- [ ] 1 o 2 lecturas seguidas fuera de rango seguidas de una en rango no cierran el episodio ni reinician su `start_time`.
-- [ ] La tercera lectura consecutiva fuera de rango rellena `end_time` con el timestamp de la primera de las tres, también si mezclan flujo < 0.3 y ≥ 1.5.
-- [ ] Una lectura fuera de rango que cumple los 30 s no crea alerta.
-- [ ] Tras un hueco > 7 s sin lecturas fuera de rango pendientes, `end_time` es el timestamp de la última lectura antes del hueco. Con pendientes, el de la primera de ellas.
-- [ ] La lectura posterior a un hueco, si está en rango, inicia un episodio nuevo con ese `start_time`.
-- [ ] Al reiniciar con una alerta `FUGA` abierta, su `end_time` queda igual al timestamp de la última lectura previa en `reading`.
-- [ ] Si falla el `INSERT` de la alerta, la siguiente lectura en rango del mismo episodio lo reintenta.
+- [x] Con lecturas en rango que abarcan menos de 30 s, seguidas de cierre, no se crea ninguna alerta.
+- [x] La primera lectura en rango con `timestamp − start_time ≥ 30 s` crea una fila en `alert`.
+- [x] La fila tiene `type = 'FUGA'`, `message = 'Posible fuga de agua detectada'`, `is_read = false` y `end_time = NULL`.
+- [x] Su `start_time` es igual al `timestamp` en `reading` de la primera lectura del episodio.
+- [x] Un flujo efectivo de 0.3 cuenta como en rango. Uno de 0.29 no.
+- [x] Un flujo efectivo de 1.49 cuenta como en rango. Uno de 1.5 no.
+- [x] Con `medium_flow < 1`, el rango se evalúa con `light_flow`. Con `medium_flow` entre 1 y 1.49, con `medium_flow`.
+- [x] Si el flujo sigue en rango varios minutos, no se crea una segunda alerta.
+- [x] 1 o 2 lecturas seguidas fuera de rango seguidas de una en rango no cierran el episodio ni reinician su `start_time`.
+- [x] La tercera lectura consecutiva fuera de rango rellena `end_time` con el timestamp de la primera de las tres, también si mezclan flujo < 0.3 y ≥ 1.5.
+- [x] Una lectura fuera de rango que cumple los 30 s no crea alerta.
+- [x] Tras un hueco > 7 s sin lecturas fuera de rango pendientes, `end_time` es el timestamp de la última lectura antes del hueco. Con pendientes, el de la primera de ellas.
+- [x] La lectura posterior a un hueco, si está en rango, inicia un episodio nuevo con ese `start_time`.
+- [x] Al reiniciar con una alerta `FUGA` abierta, su `end_time` queda igual al timestamp de la última lectura previa en `reading`.
+- [x] Si falla el `INSERT` de la alerta, la siguiente lectura en rango del mismo episodio lo reintenta.
 
 **Convivencia con `LLAVE_ABIERTA`**
 
-- [ ] Los criterios de spec 08 se siguen cumpliendo.
-- [ ] Cerrar una alerta de un tipo no modifica el `end_time` de las alertas abiertas del otro.
-- [ ] Un flujo que baja de ≥ 1.5 a rango de fuga y se mantiene cierra `LLAVE_ABIERTA` en la tercera lectura. Crea una `FUGA` cuando ese tramo en rango cumple 30 s.
-- [ ] Un flujo que sube de rango de fuga a ≥ 1.5 y se mantiene cierra `FUGA` en la tercera lectura y evalúa `LLAVE_ABIERTA` desde la primera lectura ≥ 1.5.
-- [ ] Un error al escribir la alerta de una regla no impide evaluar la otra ni guardar las lecturas siguientes.
+- [x] Los criterios de spec 08 se siguen cumpliendo.
+- [x] Cerrar una alerta de un tipo no modifica el `end_time` de las alertas abiertas del otro.
+- [x] Un flujo que baja de ≥ 1.5 a rango de fuga y se mantiene cierra `LLAVE_ABIERTA` en la tercera lectura. Crea una `FUGA` cuando ese tramo en rango cumple 30 s.
+- [x] Un flujo que sube de rango de fuga a ≥ 1.5 y se mantiene cierra `FUGA` en la tercera lectura y evalúa `LLAVE_ABIERTA` desde la primera lectura ≥ 1.5.
+- [x] Un error al escribir la alerta de una regla no impide evaluar la otra ni guardar las lecturas siguientes.
 
 **General**
 
-- [ ] No quedan referencias a `detectOpenTap`, `TapEpisode`, `evaluateTapAlert` ni `closeOrphanTapAlerts` en `src/`.
-- [ ] `npm run type-check` y `npm run lint` terminan sin errores.
+- [x] No quedan referencias a `detectOpenTap`, `TapEpisode`, `evaluateTapAlert` ni `closeOrphanTapAlerts` en `src/`.
+- [x] `npm run type-check` y `npm run lint` terminan sin errores.
 
 ## Decisions
 
