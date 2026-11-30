@@ -63,6 +63,8 @@ export const closeOrphanAlerts = async () => {
   }
 };
 
+const toBool = (value: 0 | 1): boolean => value === 1;
+
 export const getAlerts = async (
   _req: Request,
   res: Response<AlertResponse[] | { error: string }>,
@@ -72,7 +74,7 @@ export const getAlerts = async (
       'SELECT id, type, is_read, message, start_time, end_time FROM alert ORDER BY start_time DESC, id DESC',
     );
 
-    res.json(rows.map((row) => ({ ...row, is_read: row.is_read === 1 })));
+    res.json(rows.map((row) => ({ ...row, is_read: toBool(row.is_read) })));
   } catch (error) {
     console.error('Error al obtener las alertas:', error);
     res.status(500).json({ error: 'Error al obtener las alertas' });

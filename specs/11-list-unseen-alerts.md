@@ -1,6 +1,6 @@
 # SPEC 11 — Listado de alertas no vistas
 
-> **Status:** Draft
+> **Status:** Approved
 > **Depends on:** SPEC 05 (OpenAPI/Swagger), SPEC 10 (`getAlerts`, tipo `AlertResponse`, schema `Alert`)
 > **Date:** 2026-11-29
 > **Objective:** `GET /alerts/unseen` devuelve todas las alertas no vistas (`is_read = false`), de la más reciente a la más antigua, sin modificarlas.
