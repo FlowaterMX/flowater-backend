@@ -1,6 +1,6 @@
 # SPEC 13 — Flujo en vivo por WebSocket
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 06 (`getEffectiveFlow`)
 > **Date:** 2026-11-29
 > **Objective:** El backend envía por WebSocket el flujo efectivo de cada lectura recibida por MQTT, y avisa si pasan 10 segundos sin lecturas.
@@ -96,50 +96,50 @@ node -e "new WebSocket('ws://localhost:3000/flow/live').onmessage = (e) => conso
 
 **Conexión**
 
-- [ ] `ws://localhost:3000/flow/live` acepta la conexión.
-- [ ] Una conexión WebSocket a otra ruta no se establece.
-- [ ] Conectado antes de cualquier lectura, el cliente recibe `{"flow":null,"timestamp":null}`.
-- [ ] Arrancado el backend, sin lecturas durante más de 10 s, un cliente conectado no recibe mensajes repetidos.
+- [x] `ws://localhost:3000/flow/live` acepta la conexión.
+- [x] Una conexión WebSocket a otra ruta no se establece.
+- [x] Conectado antes de cualquier lectura, el cliente recibe `{"flow":null,"timestamp":null}`.
+- [x] Arrancado el backend, sin lecturas durante más de 10 s, un cliente conectado no recibe mensajes repetidos.
 
 **Lecturas**
 
-- [ ] Cada lectura válida produce un mensaje en cada cliente conectado.
-- [ ] Con dos clientes conectados, ambos reciben el mismo mensaje.
-- [ ] Cada mensaje tiene exactamente las claves `flow` y `timestamp`.
-- [ ] Con `MEDIUM_FLOW >= 1`, `flow` es `MEDIUM_FLOW`.
-- [ ] Con `MEDIUM_FLOW < 1`, `flow` es `LIGHT_FLOW`.
-- [ ] Una lectura con flujo efectivo 0 envía `flow: 0`, no `null`.
-- [ ] Dos lecturas con el mismo flujo producen dos mensajes.
-- [ ] `timestamp` es un string ISO 8601 UTC del mismo instante usado al guardar la lectura.
-- [ ] Un JSON inválido o una lectura incompleta en `telemetria` no produce mensajes.
+- [x] Cada lectura válida produce un mensaje en cada cliente conectado.
+- [x] Con dos clientes conectados, ambos reciben el mismo mensaje.
+- [x] Cada mensaje tiene exactamente las claves `flow` y `timestamp`.
+- [x] Con `MEDIUM_FLOW >= 1`, `flow` es `MEDIUM_FLOW`.
+- [x] Con `MEDIUM_FLOW < 1`, `flow` es `LIGHT_FLOW`.
+- [x] Una lectura con flujo efectivo 0 envía `flow: 0`, no `null`.
+- [x] Dos lecturas con el mismo flujo producen dos mensajes.
+- [x] `timestamp` es un string ISO 8601 UTC del mismo instante usado al guardar la lectura.
+- [x] Un JSON inválido o una lectura incompleta en `telemetria` no produce mensajes.
 
 **Sin datos**
 
-- [ ] Tras 10 s sin lecturas válidas, el cliente recibe `flow: null` con el `timestamp` de la última.
-- [ ] Ese mensaje llega una sola vez por silencio, aunque dure más de 30 s.
-- [ ] Con lecturas cada 5 s no llega ningún "sin datos".
-- [ ] Las lecturas inválidas no rearman el plazo de 10 s.
-- [ ] Al volver las lecturas, se reanudan los mensajes y un nuevo silencio vuelve a avisar.
+- [x] Tras 10 s sin lecturas válidas, el cliente recibe `flow: null` con el `timestamp` de la última.
+- [x] Ese mensaje llega una sola vez por silencio, aunque dure más de 30 s.
+- [x] Con lecturas cada 5 s no llega ningún "sin datos".
+- [x] Las lecturas inválidas no rearman el plazo de 10 s.
+- [x] Al volver las lecturas, se reanudan los mensajes y un nuevo silencio vuelve a avisar.
 
 **Estado al conectar**
 
-- [ ] Con una lectura de menos de 10 s, un cliente nuevo la recibe de inmediato.
-- [ ] Durante un silencio de más de 10 s, un cliente nuevo recibe `flow: null` con el `timestamp` de la última.
+- [x] Con una lectura de menos de 10 s, un cliente nuevo la recibe de inmediato.
+- [x] Durante un silencio de más de 10 s, un cliente nuevo recibe `flow: null` con el `timestamp` de la última.
 
 **Robustez**
 
-- [ ] Si MySQL no responde, los clientes siguen recibiendo el flujo.
-- [ ] Sin clientes conectados, las lecturas se guardan igual que antes.
-- [ ] Cerrar un cliente, incluso matando su proceso, no detiene el backend ni afecta a los demás.
-- [ ] Un mensaje enviado por un cliente no produce respuesta ni errores.
+- [x] Si MySQL no responde, los clientes siguen recibiendo el flujo.
+- [x] Sin clientes conectados, las lecturas se guardan igual que antes.
+- [x] Cerrar un cliente, incluso matando su proceso, no detiene el backend ni afecta a los demás.
+- [x] Un mensaje enviado por un cliente no produce respuesta ni errores.
 
 **Regresión y entrega**
 
-- [ ] Los endpoints REST, `/docs` y las alertas funcionan como antes.
-- [ ] El backend no publica nada en el broker MQTT.
-- [ ] El README indica la URL y los dos tipos de mensaje.
-- [ ] `npm run type-check` y `npm run lint` pasan sin errores ni warnings nuevos; `npm run format:check` no reporta archivos del cambio.
-- [ ] Ningún commit incluye archivos de `scripts/`.
+- [x] Los endpoints REST, `/docs` y las alertas funcionan como antes.
+- [x] El backend no publica nada en el broker MQTT.
+- [x] El README indica la URL y los dos tipos de mensaje.
+- [x] `npm run type-check` y `npm run lint` pasan sin errores ni warnings nuevos; `npm run format:check` no reporta archivos del cambio.
+- [x] Ningún commit incluye archivos de `scripts/`.
 
 ## Decisions
 
