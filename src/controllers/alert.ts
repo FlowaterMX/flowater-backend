@@ -106,7 +106,7 @@ export const markAlertAsSeen = async (
 
   // Validar que el id es un número entero positivo
   if (!/^[1-9]\d*$/.test(id)) {
-    res.status(404).json({ error: 'ID de alerta inválido' });
+    res.status(404).json({ error: 'Alerta no encontrada' });
     return;
   }
 
