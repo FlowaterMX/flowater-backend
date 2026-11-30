@@ -1,13 +1,28 @@
 import type { Server } from 'node:http';
-import { WebSocketServer } from 'ws';
+import { WebSocket, WebSocketServer } from 'ws';
+import { getEffectiveFlow } from '../flow/get-effective-flow.js';
 import type { LiveFlowMessage } from '../../models/flow.js';
+import type { NewReading } from '../../models/reading.js';
 
 const LIVE_FLOW_PATH = '/flow/live';
 
-const currentState: LiveFlowMessage = { flow: null, timestamp: null };
+let currentState: LiveFlowMessage = { flow: null, timestamp: null };
+let wss: WebSocketServer | undefined;
+
+const broadcast = (message: LiveFlowMessage) => {
+  const data = JSON.stringify(message);
+  wss?.clients.forEach((socket) => {
+    if (socket.readyState === WebSocket.OPEN) socket.send(data);
+  });
+};
+
+export const publishLiveFlow = (reading: NewReading, timestamp: Date) => {
+  currentState = { flow: getEffectiveFlow(reading), timestamp };
+  broadcast(currentState);
+};
 
 export const startWebSocketServer = (server: Server) => {
-  const wss = new WebSocketServer({ server, path: LIVE_FLOW_PATH });
+  wss = new WebSocketServer({ server, path: LIVE_FLOW_PATH });
 
   wss.on('connection', (socket) => {
     // Sin este listener, un error del socket tumbaría el proceso
