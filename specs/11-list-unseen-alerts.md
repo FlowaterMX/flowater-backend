@@ -68,26 +68,26 @@ Convenciones:
 
 ## Acceptance criteria
 
-- [ ] `GET /alerts/unseen` responde 200 con un array JSON.
-- [ ] El array tiene un elemento por cada fila de `alert` con `is_read = 0`.
-- [ ] Ninguna fila con `is_read = 1` aparece en la respuesta.
-- [ ] Sin filas en `alert`, responde 200 con `[]`.
-- [ ] Si todas las filas tienen `is_read = 1`, responde 200 con `[]`.
-- [ ] La respuesta incluye alertas no vistas `LLAVE_ABIERTA` y `FUGA`.
-- [ ] La respuesta incluye alertas no vistas abiertas (`end_time: null`) y cerradas (`end_time` como string ISO 8601 UTC).
-- [ ] Cada elemento tiene exactamente seis claves: `id`, `type`, `is_read`, `message`, `start_time` y `end_time`.
-- [ ] `is_read` es el booleano `false` en todos los elementos.
-- [ ] `start_time` es un string ISO 8601 UTC que representa el mismo instante guardado por el backend.
-- [ ] El array viene ordenado por `start_time` descendente.
-- [ ] Dos alertas con el mismo `start_time` aparecen con el `id` mayor primero.
-- [ ] Con más de 100 filas no vistas, devuelve todas.
-- [ ] Tras llamar al endpoint, ninguna columna de `alert` cambia. Una segunda llamada sin datos nuevos devuelve lo mismo.
-- [ ] Los query params se ignoran: `GET /alerts/unseen?type=FUGA` devuelve lo mismo que sin params.
-- [ ] Si MySQL no responde, devuelve 500 con `{ "error": "Error al obtener las alertas no vistas" }` y el proceso sigue en ejecución.
-- [ ] `GET /alerts` sigue devolviendo todas las alertas, con `is_read` booleano (`false` para 0, `true` para 1).
-- [ ] `/docs.json` incluye `GET /alerts/unseen` con respuestas 200 (array de `Alert`) y 500 (`Error`).
-- [ ] `/docs` muestra `GET /alerts/unseen`.
-- [ ] `npm run type-check`, `npm run lint` y `npm run format:check` pasan sin errores ni warnings nuevos.
+- [x] `GET /alerts/unseen` responde 200 con un array JSON.
+- [x] El array tiene un elemento por cada fila de `alert` con `is_read = 0`.
+- [x] Ninguna fila con `is_read = 1` aparece en la respuesta.
+- [x] Sin filas en `alert`, responde 200 con `[]`.
+- [x] Si todas las filas tienen `is_read = 1`, responde 200 con `[]`.
+- [x] La respuesta incluye alertas no vistas `LLAVE_ABIERTA` y `FUGA`.
+- [x] La respuesta incluye alertas no vistas abiertas (`end_time: null`) y cerradas (`end_time` como string ISO 8601 UTC).
+- [x] Cada elemento tiene exactamente seis claves: `id`, `type`, `is_read`, `message`, `start_time` y `end_time`.
+- [x] `is_read` es el booleano `false` en todos los elementos.
+- [x] `start_time` es un string ISO 8601 UTC que representa el mismo instante guardado por el backend.
+- [x] El array viene ordenado por `start_time` descendente.
+- [x] Dos alertas con el mismo `start_time` aparecen con el `id` mayor primero.
+- [x] Con más de 100 filas no vistas, devuelve todas.
+- [x] Tras llamar al endpoint, ninguna columna de `alert` cambia. Una segunda llamada sin datos nuevos devuelve lo mismo.
+- [x] Los query params se ignoran: `GET /alerts/unseen?type=FUGA` devuelve lo mismo que sin params.
+- [x] Si MySQL no responde, devuelve 500 con `{ "error": "Error al obtener las alertas no vistas" }` y el proceso sigue en ejecución.
+- [x] `GET /alerts` sigue devolviendo todas las alertas, con `is_read` booleano (`false` para 0, `true` para 1).
+- [x] `/docs.json` incluye `GET /alerts/unseen` con respuestas 200 (array de `Alert`) y 500 (`Error`).
+- [x] `/docs` muestra `GET /alerts/unseen`.
+- [x] `npm run type-check`, `npm run lint` y `npm run format:check` pasan sin errores ni warnings nuevos.
 
 ## Decisions
 
@@ -110,12 +110,12 @@ Convenciones:
 
 ## Risks
 
-| Riesgo                                                                                                                                        | Mitigación                                                       |
-| --------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| Sin `PATCH /alerts/:id`, el backend nunca marca alertas como leídas: `/unseen` devuelve lo mismo que `/alerts`, salvo cambios manuales en BD. | Aceptado. Se resuelve con el spec de `PATCH /alerts/:id`.        |
+| Riesgo                                                                                                                                        | Mitigación                                                        |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Sin `PATCH /alerts/:id`, el backend nunca marca alertas como leídas: `/unseen` devuelve lo mismo que `/alerts`, salvo cambios manuales en BD. | Aceptado. Se resuelve con el spec de `PATCH /alerts/:id`.         |
 | Las no vistas se acumulan sin límite y la respuesta se vuelve lenta y pesada.                                                                 | Se espera poco volumen. Si crece, añadir paginación en otro spec. |
-| Las filas con `is_read = NULL` (si el esquema lo permite) no aparecen en `/unseen`.                                                           | El backend siempre inserta `is_read = 0`.                        |
-| Extraer `toBool` altera `GET /alerts`.                                                                                                        | Paso 1 aislado y criterio de aceptación sobre `GET /alerts`.     |
+| Las filas con `is_read = NULL` (si el esquema lo permite) no aparecen en `/unseen`.                                                           | El backend siempre inserta `is_read = 0`.                         |
+| Extraer `toBool` altera `GET /alerts`.                                                                                                        | Paso 1 aislado y criterio de aceptación sobre `GET /alerts`.      |
 
 ## What is **not** in this spec
 
