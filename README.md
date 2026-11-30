@@ -38,6 +38,15 @@ Fuera de producción (`NODE_ENV !== 'production'`) la documentación está dispo
 - Swagger UI: `/docs`
 - OpenAPI JSON: `/docs.json`
 
+## Flujo en vivo (WebSocket)
+
+URL: `ws://localhost:3000/flow/live`
+
+Mensajes del servidor (JSON). Al conectar se recibe el estado actual.
+
+- Lectura (`flow` en L/min, puede ser `0`): `{ "flow": 5.2, "timestamp": "2026-01-01T12:00:00.000Z" }`
+- Sin datos tras 10 s sin lecturas: `{ "flow": null, "timestamp": "2026-01-01T12:00:00.000Z" }`. `timestamp` es el de la última lectura, o `null` si no hubo ninguna desde el arranque.
+
 ## Specs
 
 La carpeta `specs/` contiene las especificaciones de las funcionalidades del proyecto.
