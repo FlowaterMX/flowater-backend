@@ -80,3 +80,19 @@ export const getAlerts = async (
     res.status(500).json({ error: 'Error al obtener las alertas' });
   }
 };
+
+export const getUnseenAlerts = async (
+  _req: Request,
+  res: Response<AlertResponse[] | { error: string }>,
+) => {
+  try {
+    const [rows] = await pool.execute<AlertRow[]>(
+      'SELECT id, type, is_read, message, start_time, end_time FROM alert WHERE is_read = 0 ORDER BY start_time DESC, id DESC',
+    );
+
+    res.json(rows.map((row) => ({ ...row, is_read: toBool(row.is_read) })));
+  } catch (error) {
+    console.error('Error al obtener las alertas no vistas:', error);
+    res.status(500).json({ error: 'Error al obtener las alertas no vistas' });
+  }
+};
