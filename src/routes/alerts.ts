@@ -2,6 +2,10 @@ import express from 'express';
 
 const router = express.Router();
 
-//TODO: Definir rutas para alertas
+router.get('/', () => {});
+
+router.get('/unseen', () => {});
+
+router.patch('/:id', () => {});
 
 export default router;
