@@ -1,4 +1,5 @@
 import type { Request, Response } from 'express';
+import type { ResultSetHeader } from 'mysql2';
 
 import { leakRule, openTapRule } from '../helpers/alert/alert-rules.js';
 import { detectEpisode, type FlowReading } from '../helpers/alert/detect-episode.js';
@@ -94,5 +95,36 @@ export const getUnseenAlerts = async (
   } catch (error) {
     console.error('Error al obtener las alertas no vistas:', error);
     res.status(500).json({ error: 'Error al obtener las alertas no vistas' });
+  }
+};
+
+export const markAlertAsSeen = async (
+  req: Request<{ id: string }>,
+  res: Response<{ error: string }>,
+) => {
+  const { id } = req.params;
+
+  // Validar que el id es un número entero positivo
+  if (!/^[1-9]\d*$/.test(id)) {
+    res.status(404).json({ error: 'ID de alerta inválido' });
+    return;
+  }
+
+  try {
+    const [result] = await pool.execute<ResultSetHeader>(
+      'UPDATE alert SET is_read = 1 WHERE id = ?',
+      [id],
+    );
+
+    // FOUND_ROWS: cuenta filas encontradas, así una alerta ya vista da 1
+    if (result.affectedRows === 0) {
+      res.status(404).json({ error: 'Alerta no encontrada' });
+      return;
+    }
+
+    res.status(204).end();
+  } catch (error) {
+    console.error('Error al marcar la alerta como vista:', error);
+    res.status(500).json({ error: 'Error al marcar la alerta como vista' });
   }
 };
