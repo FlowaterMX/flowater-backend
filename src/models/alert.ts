@@ -14,6 +14,9 @@ export type NewAlert = Omit<Alert, 'id' | 'is_read' | 'end_time'> &
 
 export interface AlertRow extends Alert, RowDataPacket {}
 
+// Forma de una alerta en la respuesta de la API
+export type AlertResponse = Omit<Alert, 'is_read'> & { is_read: boolean };
+
 export interface AlertEpisode {
   start_time: Date; // primera lectura en rango del episodio
   last_reading_at: Date; // última lectura procesada, para medir el hueco
