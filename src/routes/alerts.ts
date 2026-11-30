@@ -54,6 +54,36 @@ router.get('/', getAlerts);
  */
 router.get('/unseen', getUnseenAlerts);
 
+/**
+ * @openapi
+ * /alerts/{id}:
+ *   patch:
+ *     summary: Marcar alerta como vista
+ *     description: Pone is_read en true en la alerta indicada. No requiere body y es idempotente.
+ *     tags: [Alerts]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *     responses:
+ *       204:
+ *         description: Alerta marcada como vista (o ya lo estaba).
+ *       404:
+ *         description: El id no es un entero positivo o la alerta no existe.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *       500:
+ *         description: Error al marcar la alerta como vista.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
 router.patch('/:id', markAlertAsSeen);
 
 export default router;
