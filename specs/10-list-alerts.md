@@ -75,27 +75,27 @@ Convenciones:
 
 ## Acceptance criteria
 
-- [ ] `GET /alerts` responde 200 con un array JSON.
-- [ ] Sin filas en `alert`, responde 200 con `[]`.
-- [ ] El array tiene un elemento por cada fila de `alert`.
-- [ ] La respuesta incluye alertas `LLAVE_ABIERTA` y `FUGA`.
-- [ ] La respuesta incluye alertas leídas y no leídas.
-- [ ] Cada elemento tiene exactamente seis claves: `id`, `type`, `is_read`, `message`, `start_time` y `end_time`.
-- [ ] `is_read` es `false` si la columna vale 0, y `true` si vale 1.
-- [ ] `start_time` es un string ISO 8601 UTC que representa el mismo instante guardado por el backend.
-- [ ] Una alerta cerrada tiene `end_time` como string ISO 8601 UTC.
-- [ ] Una alerta abierta tiene `end_time: null`.
-- [ ] El array viene ordenado por `start_time` descendente.
-- [ ] Dos alertas con el mismo `start_time` aparecen con el `id` mayor primero.
-- [ ] Con más de 100 filas en `alert`, devuelve todas.
-- [ ] Los query params se ignoran: `GET /alerts?type=FUGA` devuelve lo mismo que `GET /alerts`.
-- [ ] Si MySQL no responde, devuelve 500 con `{ "error": "..." }` y el proceso sigue en ejecución.
-- [ ] `/docs.json` incluye `GET /alerts` con respuestas 200 (array de `Alert`) y 500 (`Error`).
-- [ ] En el schema `Alert`, las seis claves son requeridas.
-- [ ] En el schema `Alert`, `type` tiene `enum: [LLAVE_ABIERTA, FUGA]`.
-- [ ] En el schema `Alert`, `end_time` tiene `nullable: true`.
-- [ ] `/docs` muestra `GET /alerts`.
-- [ ] `npm run type-check`, `npm run lint` y `npm run format:check` pasan sin errores ni warnings nuevos.
+- [x] `GET /alerts` responde 200 con un array JSON.
+- [x] Sin filas en `alert`, responde 200 con `[]`.
+- [x] El array tiene un elemento por cada fila de `alert`.
+- [x] La respuesta incluye alertas `LLAVE_ABIERTA` y `FUGA`.
+- [x] La respuesta incluye alertas leídas y no leídas.
+- [x] Cada elemento tiene exactamente seis claves: `id`, `type`, `is_read`, `message`, `start_time` y `end_time`.
+- [x] `is_read` es `false` si la columna vale 0, y `true` si vale 1.
+- [x] `start_time` es un string ISO 8601 UTC que representa el mismo instante guardado por el backend.
+- [x] Una alerta cerrada tiene `end_time` como string ISO 8601 UTC.
+- [x] Una alerta abierta tiene `end_time: null`.
+- [x] El array viene ordenado por `start_time` descendente.
+- [x] Dos alertas con el mismo `start_time` aparecen con el `id` mayor primero.
+- [x] Con más de 100 filas en `alert`, devuelve todas.
+- [x] Los query params se ignoran: `GET /alerts?type=FUGA` devuelve lo mismo que `GET /alerts`.
+- [x] Si MySQL no responde, devuelve 500 con `{ "error": "..." }` y el proceso sigue en ejecución.
+- [x] `/docs.json` incluye `GET /alerts` con respuestas 200 (array de `Alert`) y 500 (`Error`).
+- [x] En el schema `Alert`, las seis claves son requeridas.
+- [x] En el schema `Alert`, `type` tiene `enum: [LLAVE_ABIERTA, FUGA]`.
+- [x] En el schema `Alert`, `end_time` tiene `nullable: true`.
+- [x] `/docs` muestra `GET /alerts`.
+- [x] `npm run type-check`, `npm run lint` y `npm run format:check` pasan sin errores ni warnings nuevos.
 
 ## Decisions
 
@@ -119,13 +119,13 @@ Convenciones:
 
 ## Risks
 
-| Riesgo | Mitigación |
-| --- | --- |
-| `alert` crece sin límite y la respuesta se vuelve lenta y pesada. | Se espera poco volumen. Si crece, añadir paginación en otro spec. |
-| Se añade un tipo de alerta nuevo y el `enum` de OpenAPI queda desactualizado. | El spec que añada el tipo debe actualizar el schema `Alert`. |
-| Una fila con un `type` fuera del `enum` se devuelve igual y contradice la documentación. | Hoy el backend solo escribe `LLAVE_ABIERTA` y `FUGA`. No se filtra ni se valida. |
-| Si cambia la zona horaria del servidor, las fechas ya guardadas se interpretan desplazadas. | Mantener la misma zona horaria en el servidor. Se hereda de la configuración actual de `mysql2`. |
-| Una alerta aparece abierta aunque la llave ya se cerró, porque el sensor dejó de publicar o falló el `UPDATE`. | Heredado de specs 08 y 09. Se cierra por hueco o al reiniciar. |
+| Riesgo                                                                                                         | Mitigación                                                                                       |
+| -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `alert` crece sin límite y la respuesta se vuelve lenta y pesada.                                              | Se espera poco volumen. Si crece, añadir paginación en otro spec.                                |
+| Se añade un tipo de alerta nuevo y el `enum` de OpenAPI queda desactualizado.                                  | El spec que añada el tipo debe actualizar el schema `Alert`.                                     |
+| Una fila con un `type` fuera del `enum` se devuelve igual y contradice la documentación.                       | Hoy el backend solo escribe `LLAVE_ABIERTA` y `FUGA`. No se filtra ni se valida.                 |
+| Si cambia la zona horaria del servidor, las fechas ya guardadas se interpretan desplazadas.                    | Mantener la misma zona horaria en el servidor. Se hereda de la configuración actual de `mysql2`. |
+| Una alerta aparece abierta aunque la llave ya se cerró, porque el sensor dejó de publicar o falló el `UPDATE`. | Heredado de specs 08 y 09. Se cierra por hueco o al reiniciar.                                   |
 
 ## What is **not** in this spec
 
