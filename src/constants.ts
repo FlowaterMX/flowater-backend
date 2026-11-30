@@ -17,3 +17,6 @@ export const LEAK_ALERT_AFTER_S = 30;
 export const LEAK_CLOSE_OUT_READINGS = 3;
 export const LEAK_ALERT_TYPE = 'FUGA';
 export const LEAK_ALERT_MESSAGE = 'Posible fuga de agua detectada';
+
+// Flujo en vivo por WebSocket
+export const LIVE_FLOW_STALE_AFTER_MS = 10_000;
