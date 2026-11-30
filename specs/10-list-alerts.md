@@ -1,6 +1,6 @@
 # SPEC 10 — Listado de alertas
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 05 (OpenAPI/Swagger), SPEC 08 (tabla `alert`, alerta `LLAVE_ABIERTA`), SPEC 09 (alerta `FUGA`)
 > **Date:** 2026-11-29
 > **Objective:** `GET /alerts` devuelve todas las alertas guardadas, de la más reciente a la más antigua.

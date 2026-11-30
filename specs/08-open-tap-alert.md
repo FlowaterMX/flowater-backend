@@ -1,6 +1,6 @@
 # SPEC 08 — Alerta de llave abierta
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 01 (flujo efectivo, `MAX_DELTA_S`, tabla `reading`)
 > **Date:** 2026-11-27
 > **Objective:** Al llegar cada lectura, el backend crea una alerta `LLAVE_ABIERTA` cuando el flujo se mantiene abierto 30 segundos o más, y registra su `end_time` cuando se cierra la llave.
