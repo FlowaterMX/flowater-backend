@@ -1,7 +1,9 @@
+import type { Request, Response } from 'express';
+
 import { leakRule, openTapRule } from '../helpers/alert/alert-rules.js';
 import { detectEpisode, type FlowReading } from '../helpers/alert/detect-episode.js';
 import pool from '../helpers/config/mysql-config.js';
-import type { AlertEpisode, AlertRule } from '../models/alert.js';
+import type { AlertEpisode, AlertResponse, AlertRow, AlertRule } from '../models/alert.js';
 
 // Cada regla lleva su propio estado de episodio
 const trackers: { rule: AlertRule; episode: AlertEpisode | null }[] = [openTapRule, leakRule].map(
@@ -58,5 +60,21 @@ export const closeOrphanAlerts = async () => {
     } catch (error) {
       console.error(`Error al cerrar alertas huérfanas ${rule.type}:`, error);
     }
+  }
+};
+
+export const getAlerts = async (
+  _req: Request,
+  res: Response<AlertResponse[] | { error: string }>,
+) => {
+  try {
+    const [rows] = await pool.execute<AlertRow[]>(
+      'SELECT id, type, is_read, message, start_time, end_time FROM alert ORDER BY start_time DESC, id DESC',
+    );
+
+    res.json(rows.map((row) => ({ ...row, is_read: row.is_read === 1 })));
+  } catch (error) {
+    console.error('Error al obtener las alertas:', error);
+    res.status(500).json({ error: 'Error al obtener las alertas' });
   }
 };
