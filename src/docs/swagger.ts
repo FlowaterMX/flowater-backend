@@ -81,6 +81,46 @@ const options: swaggerJsdoc.Options = {
             },
           },
         },
+        Alert: {
+          type: 'object',
+          required: ['id', 'type', 'is_read', 'message', 'start_time', 'end_time'],
+          properties: {
+            id: {
+              type: 'integer',
+              description: 'Identificador de la alerta.',
+              example: 1,
+            },
+            type: {
+              type: 'string',
+              enum: ['LLAVE_ABIERTA', 'FUGA'],
+              description: 'Tipo de alerta.',
+              example: 'FUGA',
+            },
+            is_read: {
+              type: 'boolean',
+              description: 'Indica si la alerta ya fue leída.',
+              example: false,
+            },
+            message: {
+              type: 'string',
+              description: 'Mensaje de la alerta.',
+              example: 'Posible fuga de agua detectada',
+            },
+            start_time: {
+              type: 'string',
+              format: 'date-time',
+              description: 'Inicio de la alerta, en ISO 8601 UTC.',
+              example: '2026-11-29T14:25:00.000Z',
+            },
+            end_time: {
+              type: 'string',
+              format: 'date-time',
+              nullable: true,
+              description: 'Fin de la alerta, en ISO 8601 UTC. null si sigue abierta.',
+              example: '2026-11-29T14:40:00.000Z',
+            },
+          },
+        },
         Error: {
           type: 'object',
           required: ['error'],

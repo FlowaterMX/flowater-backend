@@ -4,6 +4,29 @@ import { getAlerts } from '../controllers/alert.js';
 
 const router = express.Router();
 
+/**
+ * @openapi
+ * /alerts:
+ *   get:
+ *     summary: Listado de alertas
+ *     description: Todas las alertas guardadas, de la más reciente a la más antigua.
+ *     tags: [Alerts]
+ *     responses:
+ *       200:
+ *         description: Alertas ordenadas por start_time e id descendentes.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: array
+ *               items:
+ *                 $ref: '#/components/schemas/Alert'
+ *       500:
+ *         description: Error al consultar las alertas.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
 router.get('/', getAlerts);
 
 router.get('/unseen', () => {});
