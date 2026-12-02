@@ -38,7 +38,9 @@ Fuera de producción (`NODE_ENV !== 'production'`) la documentación está dispo
 - Swagger UI: `/docs`
 - OpenAPI JSON: `/docs.json`
 
-## Flujo en vivo (WebSocket)
+## WebSocket
+
+### Flujo en vivo
 
 URL: `ws://localhost:3000/flow/live`
 
@@ -46,6 +48,16 @@ Mensajes del servidor (JSON). Al conectar se recibe el estado actual.
 
 - Lectura (`flow` en L/min, puede ser `0`): `{ "flow": 5.2, "timestamp": "2026-01-01T12:00:00.000Z" }`
 - Sin datos tras 10 s sin lecturas: `{ "flow": null, "timestamp": "2026-01-01T12:00:00.000Z" }`. `timestamp` es el de la última lectura, o `null` si no hubo ninguna desde el arranque.
+
+### Alertas en vivo
+
+URL: `ws://localhost:3000/alerts/live`
+
+Al guardarse una alerta nueva se envía un mensaje con la misma forma que `GET /alerts`. No se envía nada al conectar ni al cerrar o marcar como vista: usar `GET /alerts/unseen`.
+
+`{ "id": 42, "type": "LLAVE_ABIERTA", "is_read": false, "message": "Llave abierta detectada", "start_time": "2026-12-01T12:00:00.000Z", "end_time": null }`
+
+`start_time` es el inicio del episodio, no la hora del aviso.
 
 ## Specs
 
