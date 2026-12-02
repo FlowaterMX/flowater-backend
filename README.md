@@ -36,6 +36,7 @@ Opciones del simulador (`npm run simulate -- <opción>`):
 
 - `--open-tap`: fuerza llave abierta (alerta `LLAVE_ABIERTA`).
 - `--leak`: fuerza flujo de fuga (alerta `FUGA`).
+- `--spam-alerts`: alterna llave abierta y fuga para generar alertas continuamente.
 
 ## Documentación de la API
 

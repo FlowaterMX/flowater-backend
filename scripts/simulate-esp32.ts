@@ -1,13 +1,26 @@
 import mqtt from 'mqtt';
-import { LEAK_MAX_L_MIN, LEAK_MIN_L_MIN, TAP_OPEN_MIN_L_MIN } from '../src/constants.js';
+import {
+  LEAK_ALERT_AFTER_S,
+  LEAK_MAX_L_MIN,
+  LEAK_MIN_L_MIN,
+  MAX_DELTA_S,
+  TAP_OPEN_ALERT_AFTER_S,
+  TAP_OPEN_MIN_L_MIN,
+} from '../src/constants.js';
 
 const TELEMETRY_TOPIC = 'telemetria';
 const INTERVAL_MS = Number(process.env.INTERVAL_MS ?? 5000);
 const openTap = process.argv.includes('--open-tap');
 const leak = process.argv.includes('--leak');
+const spamAlerts = process.argv.includes('--spam-alerts');
 
-if (openTap && leak) {
-  console.error('--open-tap y --leak son mutuamente excluyentes');
+if ([openTap, leak, spamAlerts].filter(Boolean).length > 1) {
+  console.error('--open-tap, --leak y --spam-alerts son mutuamente excluyentes');
+  process.exit(1);
+}
+
+if (spamAlerts && INTERVAL_MS > MAX_DELTA_S * 1000) {
+  console.error(`--spam-alerts requiere INTERVAL_MS <= ${MAX_DELTA_S * 1000}`);
   process.exit(1);
 }
 
@@ -18,7 +31,24 @@ const round = (value: number) => Math.round(value * 100) / 100;
 
 let waterDistance = 50;
 
+// Cada fase dura lo justo para disparar su alerta; +1 lectura de margen por jitter de red
+const SPAM_PHASE_READINGS =
+  Math.ceil((Math.max(TAP_OPEN_ALERT_AFTER_S, LEAK_ALERT_AFTER_S) * 1000) / INTERVAL_MS) + 1;
+let spamMode: 'open' | 'leak' = 'open';
+let spamCount = 0;
+
+// Los rangos son disjuntos: cada fase cierra el episodio anterior y permite una alerta nueva
+const nextSpamMode = (): Mode => {
+  if (spamCount === SPAM_PHASE_READINGS) {
+    spamMode = spamMode === 'open' ? 'leak' : 'open';
+    spamCount = 0;
+  }
+  spamCount++;
+  return spamMode;
+};
+
 const pickMode = (): Mode => {
+  if (spamAlerts) return nextSpamMode();
   if (openTap) return 'open';
   if (leak) return 'leak';
   return Math.random() < 0.3 ? 'open' : 'closed';
@@ -75,7 +105,7 @@ const publishReading = () => {
 
 client.on('connect', () => {
   console.log(
-    `MQTT conectado. Publicando cada ${INTERVAL_MS} ms${openTap ? ' (llave abierta)' : leak ? ' (fuga)' : ''}`,
+    `MQTT conectado. Publicando cada ${INTERVAL_MS} ms${openTap ? ' (llave abierta)' : leak ? ' (fuga)' : spamAlerts ? ' (spam de alertas)' : ''}`,
   );
   publishReading();
 });
