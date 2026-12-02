@@ -23,11 +23,13 @@ const evaluateRule = async (tracker: (typeof trackers)[number], reading: FlowRea
     if (!action) return;
 
     if (action.type === 'create') {
+      let insertId: number;
       try {
-        await pool.execute(
+        const [result] = await pool.execute<ResultSetHeader>(
           'INSERT INTO alert (type, is_read, message, start_time, end_time) VALUES (?, ?, ?, ?, NULL)',
           [rule.type, 0, rule.message, action.start_time],
         );
+        insertId = result.insertId;
       } catch (error) {
         // Sin alerta guardada: la siguiente lectura en rango del episodio reintenta
         if (tracker.episode) tracker.episode.alerted = false;
