@@ -1,5 +1,5 @@
 import pool from '../helpers/config/mysql-config.js';
-import { publishLiveFlow } from '../helpers/config/websocket-server.js';
+import { publishLiveFlow } from '../helpers/flow/live-flow.js';
 import type { NewReading } from '../models/reading.js';
 import { evaluateAlerts } from './alert.js';
 
