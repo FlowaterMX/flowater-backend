@@ -54,11 +54,11 @@ export interface LiveFlowMessage {
 
 Mensajes (JSON en frames de texto):
 
-| Caso                           | `flow`                | `timestamp`            |
-| ------------------------------ | --------------------- | ---------------------- |
+| Caso                           | `flow`                | `timestamp`             |
+| ------------------------------ | --------------------- | ----------------------- |
 | Lectura                        | número, puede ser `0` | recepción de la lectura |
-| Sin datos tras lecturas        | `null`                | recepción de la última |
-| Sin lecturas desde el arranque | `null`                | `null`                 |
+| Sin datos tras lecturas        | `null`                | recepción de la última  |
+| Sin lecturas desde el arranque | `null`                | `null`                  |
 
 Estado en memoria: un solo `LiveFlowMessage` con el estado actual (inicial: ambos `null`) y un temporizador. Se pierde al reiniciar.
 
@@ -171,15 +171,15 @@ node -e "new WebSocket('ws://localhost:3000/flow/live').onmessage = (e) => conso
 
 ## Risks
 
-| Riesgo                                                                                                                                      | Mitigación                                                                              |
-| ------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Riesgo                                                                                                                                      | Mitigación                                                                               |
+| ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | Si se pierde una sola lectura, el hueco es de ~10 s y puede disparar un "sin datos" falso.                                                  | Aceptado. La siguiente lectura lo corrige. Si molesta, subir `LIVE_FLOW_STALE_AFTER_MS`. |
-| "Sin datos" no distingue entre ESP32 caído, broker caído o backend sin conexión MQTT.                                                       | Aceptado. Revisar logs del backend.                                                     |
-| Sin heartbeat, las conexiones medio abiertas (corte de red) pueden quedar acumuladas.                                                       | Pocos clientes en local; reiniciar las libera. Si crece, heartbeat en otro spec.        |
-| Sin heartbeat, el cliente puede no detectar una conexión muerta y mostrar el último flujo como actual.                                      | El cliente puede comparar `timestamp` con la hora actual.                               |
-| Si cae el backend, el cliente pierde la conexión y no recibe "sin datos".                                                                   | El cliente maneja `onclose` y reconecta.                                                |
-| Sin autenticación ni validación de `Origin`, cualquiera que alcance el puerto 3000 puede leer el flujo, incluida una web abierta en la red. | Uso local.                                                                              |
-| Un mensaje retenido por el broker en `telemetria` se mostraría como lectura nueva al reconectar.                                            | El ESP32 y el simulador no deben publicar con `retain`. El simulador no lo usa.         |
+| "Sin datos" no distingue entre ESP32 caído, broker caído o backend sin conexión MQTT.                                                       | Aceptado. Revisar logs del backend.                                                      |
+| Sin heartbeat, las conexiones medio abiertas (corte de red) pueden quedar acumuladas.                                                       | Pocos clientes en local; reiniciar las libera. Si crece, heartbeat en otro spec.         |
+| Sin heartbeat, el cliente puede no detectar una conexión muerta y mostrar el último flujo como actual.                                      | El cliente puede comparar `timestamp` con la hora actual.                                |
+| Si cae el backend, el cliente pierde la conexión y no recibe "sin datos".                                                                   | El cliente maneja `onclose` y reconecta.                                                 |
+| Sin autenticación ni validación de `Origin`, cualquiera que alcance el puerto 3000 puede leer el flujo, incluida una web abierta en la red. | Uso local.                                                                               |
+| Un mensaje retenido por el broker en `telemetria` se mostraría como lectura nueva al reconectar.                                            | El ESP32 y el simulador no deben publicar con `retain`. El simulador no lo usa.          |
 
 ## What is **not** in this spec
 
