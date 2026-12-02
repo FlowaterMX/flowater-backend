@@ -1,6 +1,6 @@
 # SPEC 14 — Aviso de alertas por WebSocket
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 08 (tabla `alert`, detección de llave abierta), SPEC 09 (alertas de fuga), SPEC 10 (`AlertResponse`), SPEC 13 (servidor WebSocket)
 > **Date:** 2026-11-30
 > **Objective:** El backend envía por el WebSocket `/alerts/live` cada alerta nueva en cuanto la guarda en BD.
@@ -81,11 +81,11 @@ export interface WebSocketChannel<T> {
 
 Módulos:
 
-| Archivo                                  | Contenido                                                                                                                                                      |
-| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/helpers/config/websocket-server.ts` | Genérico, sin lógica de flujo ni alertas. `createWebSocketChannel<T>(path, onConnect?)` y `startWebSocketServer(server, channels)`.                            |
-| `src/helpers/flow/live-flow.ts`          | `liveFlowChannel` (`/flow/live`) y `publishLiveFlow`, con el estado y temporizador de SPEC 13. Envía el estado actual en `onConnect`.                          |
-| `src/helpers/alert/live-alerts.ts`       | `liveAlertsChannel` (`/alerts/live`) y `publishAlert(alert: AlertResponse)`. Sin `onConnect`.                                                                  |
+| Archivo                                  | Contenido                                                                                                                             |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/helpers/config/websocket-server.ts` | Genérico, sin lógica de flujo ni alertas. `createWebSocketChannel<T>(path, onConnect?)` y `startWebSocketServer(server, channels)`.   |
+| `src/helpers/flow/live-flow.ts`          | `liveFlowChannel` (`/flow/live`) y `publishLiveFlow`, con el estado y temporizador de SPEC 13. Envía el estado actual en `onConnect`. |
+| `src/helpers/alert/live-alerts.ts`       | `liveAlertsChannel` (`/alerts/live`) y `publishAlert(alert: AlertResponse)`. Sin `onConnect`.                                         |
 
 Convenciones:
 
@@ -129,41 +129,41 @@ node -e "new WebSocket('ws://localhost:3000/flow/live').onmessage = (e) => conso
 
 **Conexión**
 
-- [ ] `ws://localhost:3000/alerts/live` acepta la conexión.
-- [ ] Una conexión WebSocket a otra ruta (distinta de `/flow/live` y `/alerts/live`) no se establece.
-- [ ] Al conectarse a `/alerts/live`, el cliente no recibe ningún mensaje, aunque existan alertas guardadas o sin ver.
-- [ ] Un cliente de `/alerts/live` no recibe mensajes de flujo, y uno de `/flow/live` no recibe alertas.
+- [x] `ws://localhost:3000/alerts/live` acepta la conexión.
+- [x] Una conexión WebSocket a otra ruta (distinta de `/flow/live` y `/alerts/live`) no se establece.
+- [x] Al conectarse a `/alerts/live`, el cliente no recibe ningún mensaje, aunque existan alertas guardadas o sin ver.
+- [x] Un cliente de `/alerts/live` no recibe mensajes de flujo, y uno de `/flow/live` no recibe alertas.
 
 **Avisos**
 
-- [ ] Al guardarse una alerta `LLAVE_ABIERTA`, cada cliente conectado recibe un mensaje.
-- [ ] Al guardarse una alerta `FUGA`, cada cliente conectado recibe un mensaje.
-- [ ] Cada mensaje tiene exactamente las claves `id`, `type`, `is_read`, `message`, `start_time` y `end_time`.
-- [ ] `is_read` es `false` y `end_time` es `null`.
-- [ ] `id`, `type`, `message` y `start_time` coinciden con la alerta que devuelve `GET /alerts` (`start_time` puede diferir en milisegundos).
-- [ ] `start_time` es un string ISO 8601 UTC.
-- [ ] Con dos clientes conectados, ambos reciben el mismo mensaje.
-- [ ] Un episodio produce un solo mensaje, aunque dure más de 30 s.
-- [ ] Un episodio que no llega a 30 s no produce mensaje.
-- [ ] Cerrar una alerta (`end_time`), incluido el cierre de huérfanas al arrancar, no produce mensaje.
-- [ ] Marcar una alerta como vista no produce mensaje.
+- [x] Al guardarse una alerta `LLAVE_ABIERTA`, cada cliente conectado recibe un mensaje.
+- [x] Al guardarse una alerta `FUGA`, cada cliente conectado recibe un mensaje.
+- [x] Cada mensaje tiene exactamente las claves `id`, `type`, `is_read`, `message`, `start_time` y `end_time`.
+- [x] `is_read` es `false` y `end_time` es `null`.
+- [x] `id`, `type`, `message` y `start_time` coinciden con la alerta que devuelve `GET /alerts` (`start_time` puede diferir en milisegundos).
+- [x] `start_time` es un string ISO 8601 UTC.
+- [x] Con dos clientes conectados, ambos reciben el mismo mensaje.
+- [x] Un episodio produce un solo mensaje, aunque dure más de 30 s.
+- [x] Un episodio que no llega a 30 s no produce mensaje.
+- [x] Cerrar una alerta (`end_time`), incluido el cierre de huérfanas al arrancar, no produce mensaje.
+- [x] Marcar una alerta como vista no produce mensaje.
 
 **Robustez**
 
-- [ ] Si el `INSERT` falla (MySQL caído), no se envía mensaje.
-- [ ] Si el `INSERT` falla y un reintento posterior lo guarda, se envía un solo mensaje, tras guardar.
-- [ ] Si falla el envío a un cliente, la alerta queda guardada, no se crea una alerta duplicada y las lecturas siguientes se procesan igual.
-- [ ] Sin clientes conectados, las alertas se guardan igual que antes.
-- [ ] Cerrar un cliente, incluso matando su proceso, no detiene el backend ni afecta a los demás.
-- [ ] Un mensaje enviado por un cliente no produce respuesta ni errores.
+- [x] Si el `INSERT` falla (MySQL caído), no se envía mensaje.
+- [x] Si el `INSERT` falla y un reintento posterior lo guarda, se envía un solo mensaje, tras guardar.
+- [x] Si falla el envío a un cliente, la alerta queda guardada, no se crea una alerta duplicada y las lecturas siguientes se procesan igual.
+- [x] Sin clientes conectados, las alertas se guardan igual que antes.
+- [x] Cerrar un cliente, incluso matando su proceso, no detiene el backend ni afecta a los demás.
+- [x] Un mensaje enviado por un cliente no produce respuesta ni errores.
 
 **Regresión y entrega**
 
-- [ ] `/flow/live` mantiene el comportamiento de SPEC 13: estado al conectar, un mensaje por lectura, un solo "sin datos" tras 10 s.
-- [ ] Los endpoints REST, `/docs` y la detección de alertas (creación y cierre) funcionan como antes.
-- [ ] El backend no publica nada en el broker MQTT.
-- [ ] El README indica la URL `/alerts/live` y el mensaje.
-- [ ] `npm run type-check` y `npm run lint` pasan sin errores ni warnings nuevos; `npm run format:check` no reporta archivos del cambio.
+- [x] `/flow/live` mantiene el comportamiento de SPEC 13: estado al conectar, un mensaje por lectura, un solo "sin datos" tras 10 s.
+- [x] Los endpoints REST, `/docs` y la detección de alertas (creación y cierre) funcionan como antes.
+- [x] El backend no publica nada en el broker MQTT.
+- [x] El README indica la URL `/alerts/live` y el mensaje.
+- [x] `npm run type-check` y `npm run lint` pasan sin errores ni warnings nuevos; `npm run format:check` no reporta archivos del cambio.
 
 ## Decisions
 
@@ -195,17 +195,17 @@ node -e "new WebSocket('ws://localhost:3000/flow/live').onmessage = (e) => conso
 
 ## Risks
 
-| Riesgo                                                                                                                                              | Mitigación                                                                                                                  |
-| --------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| El refactor mueve código de `/flow/live` (SPEC 13) y puede romperlo.                                                                                | Los pasos 1 a 3 no cambian comportamiento y se verifican contra los criterios de SPEC 13 antes de añadir el canal de alertas. |
-| Si el cliente no está conectado cuando se crea la alerta, nunca recibe el aviso.                                                                    | Aceptado. Al conectar, el cliente consulta `GET /alerts/unseen`.                                                            |
-| Una alerta ya guardada pero cuyo envío falla no se reenvía.                                                                                         | Aceptado. Queda en `GET /alerts/unseen`. Reenviar activaría el reintento y crearía duplicados.                              |
-| `start_time` puede traer milisegundos que `GET /alerts` no devuelve, si la columna no guarda fracciones de segundo.                                 | El cliente no debe comparar `start_time` entre ambos. Se identifica por `id`.                                               |
-| `start_time` es el inicio del episodio, al menos 30 s anterior al aviso.                                                                            | El cliente no debe usarlo como hora del aviso.                                                                              |
-| Sin heartbeat, las conexiones medio abiertas (corte de red) pueden quedar acumuladas, y el cliente puede no detectar una conexión muerta.          | Pocos clientes en local; reiniciar las libera. Si crece, heartbeat en otro spec.                                            |
-| Si cae el backend, el cliente pierde la conexión y no se entera de alertas nuevas.                                                                  | El cliente maneja `onclose`, reconecta y consulta `GET /alerts/unseen`.                                                     |
-| Sin autenticación ni validación de `Origin`, cualquiera que alcance el puerto 3000 puede leer las alertas, incluida una web abierta en la red.     | Uso local.                                                                                                                  |
-| Si falla el `INSERT` y el reintento tarda, el aviso llega más tarde que el inicio del episodio.                                                     | Aceptado. El aviso se envía cuando la alerta existe.                                                                        |
+| Riesgo                                                                                                                                         | Mitigación                                                                                                                    |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| El refactor mueve código de `/flow/live` (SPEC 13) y puede romperlo.                                                                           | Los pasos 1 a 3 no cambian comportamiento y se verifican contra los criterios de SPEC 13 antes de añadir el canal de alertas. |
+| Si el cliente no está conectado cuando se crea la alerta, nunca recibe el aviso.                                                               | Aceptado. Al conectar, el cliente consulta `GET /alerts/unseen`.                                                              |
+| Una alerta ya guardada pero cuyo envío falla no se reenvía.                                                                                    | Aceptado. Queda en `GET /alerts/unseen`. Reenviar activaría el reintento y crearía duplicados.                                |
+| `start_time` puede traer milisegundos que `GET /alerts` no devuelve, si la columna no guarda fracciones de segundo.                            | El cliente no debe comparar `start_time` entre ambos. Se identifica por `id`.                                                 |
+| `start_time` es el inicio del episodio, al menos 30 s anterior al aviso.                                                                       | El cliente no debe usarlo como hora del aviso.                                                                                |
+| Sin heartbeat, las conexiones medio abiertas (corte de red) pueden quedar acumuladas, y el cliente puede no detectar una conexión muerta.      | Pocos clientes en local; reiniciar las libera. Si crece, heartbeat en otro spec.                                              |
+| Si cae el backend, el cliente pierde la conexión y no se entera de alertas nuevas.                                                             | El cliente maneja `onclose`, reconecta y consulta `GET /alerts/unseen`.                                                       |
+| Sin autenticación ni validación de `Origin`, cualquiera que alcance el puerto 3000 puede leer las alertas, incluida una web abierta en la red. | Uso local.                                                                                                                    |
+| Si falla el `INSERT` y el reintento tarda, el aviso llega más tarde que el inicio del episodio.                                                | Aceptado. El aviso se envía cuando la alerta existe.                                                                          |
 
 ## What is **not** in this spec
 
