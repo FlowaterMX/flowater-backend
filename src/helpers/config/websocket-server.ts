@@ -32,11 +32,18 @@ export const createWebSocketChannel = <T>(
 };
 
 export const startWebSocketServer = (server: Server, channels: WebSocketChannel<never>[]) => {
+  // Un solo listener 'upgrade': con ws, varios servidores con { server, path } rechazan las rutas del otro
   server.on('upgrade', (request, socket, head) => {
-    const channel = channels.find((c) => c.path === request.url);
-    if (!channel) return socket.destroy();
+    const { pathname } = new URL(request.url ?? '/', 'http://localhost');
+    const channel = channels.find((c) => c.path === pathname);
+    if (!channel) {
+      socket.destroy();
+      return;
+    }
     channel.wss.handleUpgrade(request, socket, head, (ws) =>
       channel.wss.emit('connection', ws, request),
     );
   });
+
+  server.on('error', (error) => console.error('Error en servidor HTTP:', error));
 };
