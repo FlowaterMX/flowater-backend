@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "tsx watch --include \"src/**/*\" --include \".env\" --env-file .env src/index.ts",
     "start": "node --env-file .env dist/src/index.js",
+    "simulate": "tsx --env-file .env scripts/simulate-esp32.ts",
     "build": "node node_modules/typescript-7/bin/tsc",
     "type-check": "node node_modules/typescript-7/bin/tsc --noEmit",
     "lint": "eslint .",
