@@ -25,11 +25,17 @@ npm install
 | `npm run dev`          | Inicia el servidor en modo desarrollo (watch).  |
 | `npm run build`        | Compila el proyecto a `dist/`.                  |
 | `npm start`            | Inicia el servidor compilado.                   |
+| `npm run simulate`     | Simula un ESP32 publicando telemetría por MQTT. |
 | `npm run type-check`   | Verifica tipos sin generar archivos.            |
 | `npm run lint`         | Ejecuta ESLint.                                 |
 | `npm run lint:fix`     | Ejecuta ESLint y corrige problemas automáticos. |
 | `npm run format`       | Formatea el código con Prettier.                |
 | `npm run format:check` | Verifica el formato con Prettier.               |
+
+Opciones del simulador (`npm run simulate -- <opción>`):
+
+- `--open-tap`: fuerza llave abierta (alerta `LLAVE_ABIERTA`).
+- `--leak`: fuerza flujo de fuga (alerta `FUGA`).
 
 ## Documentación de la API
 
