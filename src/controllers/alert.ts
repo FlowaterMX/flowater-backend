@@ -3,6 +3,7 @@ import type { ResultSetHeader } from 'mysql2';
 
 import { leakRule, openTapRule } from '../helpers/alert/alert-rules.js';
 import { detectEpisode, type FlowReading } from '../helpers/alert/detect-episode.js';
+import { publishAlert } from '../helpers/alert/live-alerts.js';
 import pool from '../helpers/config/mysql-config.js';
 import type { AlertEpisode, AlertResponse, AlertRow, AlertRule } from '../models/alert.js';
 
@@ -34,6 +35,20 @@ const evaluateRule = async (tracker: (typeof trackers)[number], reading: FlowRea
         // Sin alerta guardada: la siguiente lectura en rango del episodio reintenta
         if (tracker.episode) tracker.episode.alerted = false;
         throw error;
+      }
+
+      // Fuera del manejo del reintento: un fallo al publicar no debe poner alerted = false (duplicaría la alerta)
+      try {
+        publishAlert({
+          id: insertId,
+          type: rule.type,
+          is_read: false,
+          message: rule.message,
+          start_time: action.start_time,
+          end_time: null,
+        });
+      } catch (error) {
+        console.error(`Error al publicar alerta ${rule.type}:`, error);
       }
     } else {
       await pool.execute('UPDATE alert SET end_time = ? WHERE type = ? AND end_time IS NULL', [
