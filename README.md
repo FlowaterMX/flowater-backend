@@ -1,5 +1,10 @@
 # Flowater Backend
 
+- Recibe telemetría de sensores ESP32 por MQTT y la guarda en MySQL.
+- Calcula consumo (hoy, por hora, día y mes) y flujo de agua.
+- Detecta llaves abiertas y posibles fugas, y genera alertas.
+- Transmite flujo y alertas en tiempo real por WebSocket.
+
 ## Stack
 
 - Node.js
@@ -7,6 +12,11 @@
 - Express
 - MySQL
 - MQTT
+- WebSocket
+
+## Requisitos
+
+Node.js 26+, MySQL y un broker MQTT.
 
 ## Variables de entorno
 
@@ -16,6 +26,8 @@ Las variables de entorno se explican en el archivo `.env.template`.
 
 ```bash
 npm install
+cp .env.template .env # completar valores
+mysql -u <usuario> -p <base_de_datos> < db/schema.sql # la base debe existir
 ```
 
 ## Scripts
