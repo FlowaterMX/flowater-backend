@@ -27,8 +27,9 @@ Las variables de entorno se explican en el archivo `.env.template`.
 ```bash
 npm install
 cp .env.template .env # completar valores
-mysql -u <usuario> -p <base_de_datos> < db/schema.sql # la base debe existir
 ```
+
+Para crear las tablas, crear una base de datos en MySQL Workbench, seleccionarla y ejecutar `db/schema.sql`.
 
 ## Scripts
 
