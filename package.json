@@ -1,8 +1,7 @@
 {
   "name": "flowater-backend",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Backend de Flowater",
   "scripts": {
     "dev": "tsx watch --include \"src/**/*\" --include \".env\" --env-file .env src/index.ts",
     "start": "node --env-file .env dist/src/index.js",
@@ -19,9 +18,16 @@
     "url": "git+https://github.com/FlowaterMX/flowater-backend.git"
   },
   "keywords": [],
-  "author": "",
+  "author": "Luis Alberto Cervantes García",
+  "contributors": [
+    "Diego Rogelio Robles del Valle",
+    "Ulises Cruz Román"
+  ],
   "license": "ISC",
   "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
   "bugs": {
     "url": "https://github.com/FlowaterMX/flowater-backend/issues"
   },
